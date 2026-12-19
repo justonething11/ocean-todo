@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087ea4">
+  <title>潮汐待办 · Ocean Todo</title>
+  <style>
+    :root {
+      --ocean-950: #06364a;
+      --ocean-900: #07506b;
+      --ocean-800: #086985;
+      --ocean-700: #087ea4;
+      --ocean-600: #0b99c4;
+      --ocean-500: #20b7df;
+      --ocean-300: #8be2f3;
+      --ocean-100: #dff8fc;
+      --ocean-50: #f1fcfe;
+      --ink: #123847;
+      --muted: #617d88;
+      --surface: rgba(255, 255, 255, 0.92);
+      --line: rgba(8, 126, 164, 0.17);
+      --shadow: 0 18px 45px rgba(5, 73, 98, 0.12);
+      --danger: #df5260;
+      --warning: #ee9c3b;
+      --success: #12a77b;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(78, 211, 236, 0.28), transparent 32rem),
+        radial-gradient(circle at 95% 15%, rgba(15, 133, 174, 0.18), transparent 28rem),
+        linear-gradient(160deg, #effcff 0%, #e9f8fb 46%, #f8fdfe 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 34rem;
+      height: 34rem;
+      border: 1px solid rgba(32, 183, 223, 0.12);
+      border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%;
+      animation: drift 18s linear infinite;
+    }
+
+    body::before { left: -18rem; bottom: -18rem; }
+    body::after { right: -21rem; top: 5rem; animation-direction: reverse; }
+
+    @keyframes drift { to { transform: rotate(360deg); } }
+
+    button,
+    input,
+    select,
+    textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(32, 183, 223, 0.35);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 28px;
+      align-items: center;
+      padding: 34px 38px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: var(--radius-xl);
+      color: white;
+      background: linear-gradient(125deg, var(--ocean-950), var(--ocean-700) 58%, var(--ocean-500));
+      box-shadow: 0 24px 60px rgba(4, 83, 113, 0.24);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      bottom: -115px;
+      width: 350px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: -110px -50px 0 rgba(255, 255, 255, 0.055);
+      transform: rotate(-10deg);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: #baf1fa;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      color: var(--ocean-900);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 20px rgba(3, 52, 70, 0.18);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4.5vw, 3.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 14px 0 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .today-card {
+      position: relative;
+      z-index: 1;
+      min-width: 184px;
+      padding: 20px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 22px;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .today-card small { color: #baf1fa; }
+    .today-card strong { display: block; margin-top: 6px; font-size: 1.35rem; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 90px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(8, 98, 128, 0.07);
+    }
+
+    .stat-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      color: var(--ocean-700);
+      background: var(--ocean-100);
+    }
+
+    .stat-card:nth-child(2) .stat-icon { color: #966314; background: #fff4d9; }
+    .stat-card:nth-child(3) .stat-icon { color: var(--success); background: #def8ee; }
+    .stat-card:nth-child(4) .stat-icon { color: var(--danger); background: #ffebee; }
+    .stat-label { display: block; color: var(--muted); font-size: 0.82rem; }
+    .stat-value { display: block; margin-top: 2px; font-size: 1.5rem; line-height: 1; }
+
+    .ai-planner {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 22px;
+      padding: 26px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(32, 183, 223, 0.15), transparent 24rem),
+        var(--surface);
+    }
+
+    .ai-planner::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(var(--ocean-500), var(--ocean-800));
+    }
+
+    .ai-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .ai-title-wrap { display: flex; align-items: center; gap: 13px; }
+
+    .ai-avatar {
+      display: grid;
+      place-items: center;
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      color: white;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, var(--ocean-800), var(--ocean-500));
+      box-shadow: 0 10px 24px rgba(8, 126, 164, 0.24);
+    }
+
+    .ai-heading h2 { margin: 0; font-size: 1.25rem; }
+    .ai-heading p { margin: 5px 0 0; color: var(--muted); font-size: 0.86rem; }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid rgba(8, 126, 164, 0.18);
+      border-radius: 999px;
+      color: var(--ocean-800);
+      background: var(--ocean-50);
+      font-size: 0.78rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 4px rgba(18, 167, 123, 0.12);
+    }
+
+    .ai-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .ai-chat {
+      display: grid;
+      gap: 12px;
+      max-height: 330px;
+      min-height: 128px;
+      margin-bottom: 14px;
+      padding: 14px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(155deg, #f4fcfe, #fbfeff);
+    }
+
+    .message {
+      width: fit-content;
+      max-width: min(88%, 680px);
+      padding: 11px 14px;
+      border-radius: 15px 15px 15px 4px;
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 5px 16px rgba(8, 98, 128, 0.07);
+      line-height: 1.65;
+      font-size: 0.88rem;
+    }
+
+    .message.user {
+      justify-self: end;
+      border-radius: 15px 15px 4px 15px;
+      color: white;
+      background: linear-gradient(120deg, var(--ocean-800), var(--ocean-600));
+    }
+
+    .message.loading { display: inline-flex; align-items: center; gap: 5px; }
+    .message.loading span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ocean-500);
+      animation: thinking 0.9s ease-in-out infinite alternate;
+    }
+    .message.loading span:nth-child(2) { animation-delay: 0.18s; }
+    .message.loading span:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes thinking { to { transform: translateY(-5px); opacity: 0.45; } }
+
+    .ai-compose { display: grid; gap: 10px; }
+
+    .ai-input-wrap { position: relative; }
+    .ai-input-wrap textarea {
+      min-height: 106px;
+      padding: 14px 54px 14px 14px;
+      line-height: 1.6;
+    }
+
+    .mic-btn {
+      position: absolute;
+      right: 9px;
+      bottom: 9px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 13px;
+      color: var(--ocean-800);
+      background: var(--ocean-100);
+      font-size: 1.05rem;
+    }
+
+    .mic-btn.listening {
+      color: white;
+      background: var(--danger);
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      50% { box-shadow: 0 0 0 7px rgba(223, 82, 96, 0.15); }
+    }
+
+    .ai-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ai-submit-row .btn-primary { width: auto; min-width: 150px; }
+    .ai-hint { color: var(--muted); font-size: 0.76rem; line-height: 1.5; }
+    .voice-status {
+      display: block;
+      margin-top: 3px;
+      color: var(--ocean-800);
+      font-weight: 700;
+    }
+    .voice-status.error { color: var(--danger); }
+    .voice-status.success { color: var(--success); }
+
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 7px; }
+    .prompt-chip {
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ocean-800);
+      background: white;
+      font-size: 0.77rem;
+    }
+    .prompt-chip:hover { border-color: var(--ocean-500); background: var(--ocean-50); }
+
+    .model-settings {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .model-settings summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 50px;
+      padding: 0 15px;
+      cursor: pointer;
+      color: var(--ocean-950);
+      font-size: 0.87rem;
+      font-weight: 750;
+      list-style: none;
+    }
+    .model-settings summary::-webkit-details-marker { display: none; }
+    .model-settings summary::after { content: "＋"; color: var(--ocean-700); }
+    .model-settings[open] summary::after { content: "−"; }
+
+    .settings-body { padding: 0 15px 15px; }
+    .settings-body .field { margin-bottom: 11px; }
+    .settings-body input { min-height: 44px; font-size: 0.82rem; }
+
+    .privacy-note {
+      margin: 11px 0;
+      padding: 10px 11px;
+      border-radius: 11px;
+      color: #6e5b2f;
+      background: #fff8e8;
+      font-size: 0.73rem;
+      line-height: 1.55;
+    }
+
+    .settings-body .btn { width: 100%; min-height: 44px; }
+
+    .preview-card {
+      width: min(100%, 720px);
+      padding: 14px;
+      border: 1px solid rgba(8, 126, 164, 0.18);
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 8px 24px rgba(8, 98, 128, 0.08);
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .preview-head strong { font-size: 0.9rem; }
+    .preview-source { color: var(--muted); font-size: 0.72rem; }
+
+    .preview-list { display: grid; gap: 7px; margin-bottom: 12px; }
+    .preview-task {
+      display: grid;
+      grid-template-columns: auto 58px minmax(0, 1fr) auto;
+      gap: 9px;
+      align-items: center;
+      min-height: 44px;
+      padding: 7px 9px;
+      border-radius: 11px;
+      background: var(--ocean-50);
+    }
+    .preview-task input { width: 18px; min-height: 18px; accent-color: var(--ocean-700); }
+    .preview-time { color: var(--ocean-800); font-size: 0.77rem; font-weight: 800; }
+    .preview-name { overflow-wrap: anywhere; font-size: 0.82rem; }
+    .priority-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .preview-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .preview-actions .btn { min-height: 42px; }
+
+    .speak-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ocean-800);
+      background: white;
+      font-size: 0.76rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 18px;
+      padding: 24px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title h2,
+    .panel-title h3 { margin: 0; font-size: 1.15rem; }
+
+    .panel-title p { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
+
+    .field { margin-bottom: 15px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ocean-950);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .required { color: var(--danger); }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid #cce4ea;
+      border-radius: 12px;
+      color: var(--ink);
+      background: rgba(249, 254, 255, 0.9);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input,
+    select { padding: 0 13px; }
+    textarea { min-height: 92px; padding: 12px 13px; resize: vertical; }
+
+    input:hover,
+    select:hover,
+    textarea:hover { border-color: #8ccbd9; }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--ocean-500);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(32, 183, 223, 0.11);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 13px;
+      font-weight: 750;
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      width: 100%;
+      color: white;
+      background: linear-gradient(115deg, var(--ocean-800), var(--ocean-500));
+      box-shadow: 0 10px 24px rgba(8, 126, 164, 0.24);
+    }
+
+    .btn-primary:hover { box-shadow: 0 13px 28px rgba(8, 126, 164, 0.32); }
+
+    .btn-ghost {
+      color: var(--ocean-800);
+      background: var(--ocean-50);
+      border: 1px solid var(--line);
+    }
+
+    .list-panel { min-width: 0; padding: 24px; }
+
+    .list-panel .panel-title { flex-wrap: wrap; }
+    .list-heading, .export-actions { display: flex; align-items: center; gap: 10px; }
+    .export-actions .btn { min-height: 38px; padding: 0 12px; gap: 6px; font-size: 0.84rem; }
+    .export-actions .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+    .export-actions .btn:enabled:hover { background: var(--ocean-100); }
+
+    .image-dialog { width: min(400px, 92vw); padding: 24px; color: var(--ink); background: white; }
+    .image-dialog::backdrop { background: rgba(6, 54, 74, 0.45); }
+    .image-parts { display: grid; gap: 10px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 150px 150px;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-wrap { position: relative; }
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ocean-700);
+      pointer-events: none;
+    }
+    .search-wrap input { padding-left: 42px; }
+
+    .task-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task-card {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: white;
+      box-shadow: 0 7px 22px rgba(14, 92, 117, 0.055);
+      animation: rise 0.28s ease both;
+      transition: border-color 0.2s, transform 0.2s, opacity 0.2s;
+    }
+
+    .task-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--priority-color, var(--ocean-500));
+    }
+
+    .task-card:hover { transform: translateY(-2px); border-color: rgba(8, 126, 164, 0.32); }
+    .task-card.completed { opacity: 0.72; background: #f8fcfd; }
+    .task-card.completed .task-name { text-decoration: line-through; color: var(--muted); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .check-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #b8dce5;
+      border-radius: 14px;
+      color: transparent;
+      background: var(--ocean-50);
+      transition: all 0.2s;
+    }
+
+    .check-button:hover { border-color: var(--ocean-500); }
+    .completed .check-button { color: white; border-color: var(--success); background: var(--success); }
+
+    .task-name {
+      margin: 1px 0 6px;
+      overflow-wrap: anywhere;
+      color: var(--ocean-950);
+      font-size: 1.02rem;
+    }
+
+    .task-desc {
+      margin: 0 0 11px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      color: var(--ocean-800);
+      background: var(--ocean-100);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .tag.priority-high { color: #a62d3a; background: #ffebee; }
+    .tag.priority-medium { color: #9a631c; background: #fff3d7; }
+    .tag.priority-low { color: #17745b; background: #def8ee; }
+    .tag.overdue { color: white; background: var(--danger); }
+
+    .actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 13px;
+      color: var(--ocean-800);
+      background: var(--ocean-50);
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover { color: white; background: var(--ocean-700); }
+    .icon-btn.delete:hover { background: var(--danger); }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 330px;
+      padding: 40px 20px;
+      text-align: center;
+      border: 1px dashed #aed6e0;
+      border-radius: var(--radius-lg);
+      color: var(--muted);
+      background: linear-gradient(160deg, rgba(241, 252, 254, 0.7), rgba(255, 255, 255, 0.9));
+    }
+
+    .empty-illustration {
+      position: relative;
+      width: 118px;
+      height: 82px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(150deg, var(--ocean-100), #c0eff7);
+    }
+
+    .empty-illustration::before,
+    .empty-illustration::after {
+      content: "";
+      position: absolute;
+      left: -18px;
+      right: -18px;
+      height: 16px;
+      border-radius: 50%;
+      border-top: 4px solid var(--ocean-500);
+    }
+    .empty-illustration::before { bottom: 21px; }
+    .empty-illustration::after { bottom: 4px; opacity: 0.5; }
+
+    .empty-state h3 { margin: 0 0 8px; color: var(--ocean-950); }
+    .empty-state p { max-width: 330px; margin: 0; line-height: 1.65; }
+
+    .result-info { color: var(--muted); font-size: 0.83rem; white-space: nowrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(3, 43, 58, 0.48);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: min(520px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: var(--radius-xl);
+      background: white;
+      box-shadow: 0 30px 80px rgba(4, 48, 64, 0.28);
+      animation: modalIn 0.2s ease both;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .modal-actions .btn { min-width: 110px; }
+    .modal-actions .btn-primary { width: auto; }
+
+    .toast-container {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 80;
+      display: grid;
+      gap: 10px;
+    }
+
+    .toast {
+      min-width: 240px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--ocean-500);
+      border-radius: 12px;
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 18px 45px rgba(4, 68, 91, 0.19);
+      animation: toastIn 0.22s ease both;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .ai-layout { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .form-panel { position: static; }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell { width: min(100% - 20px, 1180px); padding-top: 10px; }
+      .hero { grid-template-columns: 1fr; padding: 26px 22px; }
+      .today-card { width: fit-content; min-width: 170px; text-align: left; }
+      .toolbar { grid-template-columns: 1fr; }
+      .ai-heading { flex-direction: column; }
+      .ai-submit-row { align-items: stretch; flex-direction: column; }
+      .ai-submit-row .btn-primary { width: 100%; }
+      .message { max-width: 94%; }
+      .task-card { grid-template-columns: auto minmax(0, 1fr); }
+      .actions { grid-column: 2; justify-content: flex-end; }
+      .panel, .hero { border-radius: 22px; }
+    }
+
+    @media (max-width: 450px) {
+      .export-actions { width: 100%; }
+      .export-actions .btn { flex: 1; padding: 0 6px; min-height: 42px; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .stat-card { min-height: 78px; padding: 12px; gap: 10px; }
+      .stat-icon { width: 38px; height: 38px; flex-basis: 38px; }
+      .stat-value { font-size: 1.25rem; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .form-panel, .list-panel, .ai-planner { padding: 18px; }
+      .preview-task { grid-template-columns: auto 50px minmax(0, 1fr); }
+      .priority-dot { display: none; }
+      .preview-actions { align-items: stretch; flex-direction: column; }
+      .preview-actions .btn { width: 100%; }
+      .task-card { padding: 15px; gap: 10px; }
+      .toast-container { left: 12px; right: 12px; bottom: 12px; }
+      .toast { min-width: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">≈</span>
+          Ocean Todo
+        </div>
+        <h1>让每件事，都有清晰航向。</h1>
+      </div>
+      <div class="today-card" aria-label="今天日期">
+        <small>今天</small>
+        <strong id="todayText"></strong>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="任务统计">
+      <article class="stat-card">
+        <span class="stat-icon" aria-hidden="true">☰</span>
+        <div><span class="stat-label">全部任务</span><strong class="stat-value" id="totalCount">0</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon" aria-hidden="true">◷</span>
+        <div><span class="stat-label">进行中</span><strong class="stat-value" id="activeCount">0</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon" aria-hidden="true">✓</span>
+        <div><span class="stat-label">已完成</span><strong class="stat-value" id="doneCount">0</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon" aria-hidden="true">!</span>
+        <div><span class="stat-label">已逾期</span><strong class="stat-value" id="overdueCount">0</strong></div>
+      </article>
+    </section>
+
+    <section class="panel ai-planner" aria-labelledby="aiPlannerTitle">
+      <div class="ai-heading">
+        <div class="ai-title-wrap">
+          <span class="ai-avatar" aria-hidden="true">✦</span>
+          <div>
+            <h2 id="aiPlannerTitle">智能日程助手</h2>
+            <p>说说你今天的安排，我会整理成可执行的工作清单</p>
+          </div>
+        </div>
+        <span class="mode-badge"><span class="mode-dot" aria-hidden="true"></span><span id="modelModeText">本地智能解析</span></span>
+      </div>
+
+      <div class="ai-layout">
+        <div>
+          <div class="ai-chat" id="aiChatLog" aria-live="polite">
+            <div class="message">你好！你可以输入或直接说：“上午九点开项目会，十一点前整理报价，下午两点审核合同，五点去健身。”我会帮你拆成今天的任务。</div>
+          </div>
+
+          <form class="ai-compose" id="aiPlannerForm">
+            <div class="ai-input-wrap">
+              <label class="sr-only" for="aiPrompt">描述今天的安排</label>
+              <textarea id="aiPrompt" maxlength="1200" placeholder="例如：今天上午先回复客户邮件，10点参加销售会议，下午把合同审核完，晚上有空整理明天计划……"></textarea>
+              <button class="mic-btn" id="voiceInputBtn" type="button" aria-label="开始语音输入" aria-pressed="false" title="语音输入">🎙</button>
+            </div>
+            <div class="ai-submit-row">
+              <span class="ai-hint">
+                支持自然语言、时间和优先级识别；语音功能建议在 HTTPS 页面使用。
+                <span class="voice-status" id="voiceStatus">语音状态：等待使用</span>
+              </span>
+              <button class="btn btn-primary" id="analyzeScheduleBtn" type="submit">✦ 生成今日清单</button>
+            </div>
+            <div class="quick-prompts" aria-label="日程示例">
+              <button class="prompt-chip" type="button" data-prompt="上午9点开部门会议，11点前回复客户邮件，下午2点审核合同，5点整理明天的计划">工作日安排</button>
+              <button class="prompt-chip" type="button" data-prompt="今天必须完成项目报价，下午联系三家供应商，有空的话整理桌面文件，晚上7点健身">轻重缓急</button>
+              <button class="prompt-chip" type="button" data-prompt="早上8点半吃早餐，9点开始专注工作，中午12点休息，下午3点复盘项目，晚上阅读半小时">全天节奏</button>
+            </div>
+          </form>
+        </div>
+
+        <details class="model-settings" id="modelSettings">
+          <summary>模型接口设置</summary>
+          <div class="settings-body">
+            <div class="field">
+              <label for="modelEndpoint">接口地址</label>
+              <input id="modelEndpoint" type="url" placeholder="https://your-domain.com/api/plan" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="modelName">模型名称</label>
+              <input id="modelName" type="text" placeholder="例如：gpt-4.1-mini" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="modelApiKey">API 密钥（可选）</label>
+              <input id="modelApiKey" type="password" placeholder="仅当前浏览器会话保存" autocomplete="off">
+            </div>
+            <div class="privacy-note">公开部署时，请使用自己的后端代理接口，不要把长期 API 密钥放在网页中。日程内容会发送到你配置的接口。</div>
+            <button class="btn btn-ghost" id="saveModelSettingsBtn" type="button">保存模型设置</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel form-panel">
+        <div class="panel-title">
+          <div>
+            <h2>新增待办</h2>
+            <p>给今天设定一个明确目标</p>
+          </div>
+          <span class="stat-icon" aria-hidden="true">＋</span>
+        </div>
+
+        <form id="addTaskForm">
+          <div class="field">
+            <label for="taskTitle">任务名称 <span class="required" aria-hidden="true">*</span></label>
+            <input id="taskTitle" name="title" type="text" maxlength="80" placeholder="例如：整理本周工作计划" required>
+          </div>
+          <div class="field">
+            <label for="taskDescription">任务说明</label>
+            <textarea id="taskDescription" name="description" maxlength="300" placeholder="补充一些细节（可选）"></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="taskDueDate">截止日期</label>
+              <input id="taskDueDate" name="dueDate" type="date">
+            </div>
+            <div class="field">
+              <label for="taskDueTime">时间</label>
+              <input id="taskDueTime" name="dueTime" type="time">
+            </div>
+          </div>
+          <div class="field">
+            <label for="taskPriority">优先级</label>
+            <select id="taskPriority" name="priority">
+              <option value="medium">中优先级</option>
+              <option value="high">高优先级</option>
+              <option value="low">低优先级</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <span aria-hidden="true">＋</span> 添加任务
+          </button>
+        </form>
+      </aside>
+
+      <section class="panel list-panel">
+        <div class="panel-title">
+          <div class="list-heading">
+            <h2>我的任务</h2>
+            <span class="result-info" id="resultInfo" aria-live="polite">显示 0 项</span>
+          </div>
+          <div class="export-actions" role="group" aria-label="导出当前显示的任务">
+            <button type="button" class="btn btn-ghost" id="exportImage" title="将当前显示的任务导出为 PNG 图片" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 18 5-5 3 3 5-6 5 6"/>
+              </svg>
+              <span>导出图片</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="exportPdf" title="将当前显示的任务导出为 A4 PDF" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 11v7m-3-3 3 3 3-3"/>
+              </svg>
+              <span>导出 PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <label class="sr-only" for="searchInput">搜索任务</label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+              <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="搜索名称或说明…">
+          </div>
+          <div>
+            <label class="sr-only" for="statusFilter">按状态筛选</label>
+            <select id="statusFilter">
+              <option value="all">全部状态</option>
+              <option value="active">进行中</option>
+              <option value="completed">已完成</option>
+              <option value="overdue">已逾期</option>
+            </select>
+          </div>
+          <div>
+            <label class="sr-only" for="sortSelect">任务排序</label>
+            <select id="sortSelect">
+              <option value="createdDesc">最新创建</option>
+              <option value="dueAsc">截止日最近</option>
+              <option value="priority">按优先级</option>
+              <option value="title">按名称</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="task-list" id="taskList" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="imageDialog" class="panel image-dialog" aria-labelledby="imageDialogTitle">
+    <form method="dialog" class="panel-title">
+      <div>
+        <h3 id="imageDialogTitle">分张保存图片</h3>
+        <p>清单较长，请依次下载，或导出为一个 PDF 文件。</p>
+      </div>
+      <button class="icon-btn" aria-label="关闭下载窗口">×</button>
+    </form>
+    <div class="image-parts" id="imageParts"></div>
+  </dialog>
+
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="panel-title">
+        <div>
+          <h3 id="editModalTitle">编辑任务</h3>
+          <p>更新任务内容与安排</p>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="关闭编辑窗口">×</button>
+      </div>
+      <form id="editTaskForm">
+        <input id="editTaskId" type="hidden">
+        <div class="field">
+          <label for="editTaskTitle">任务名称 <span class="required" aria-hidden="true">*</span></label>
+          <input id="editTaskTitle" type="text" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="editTaskDescription">任务说明</label>
+          <textarea id="editTaskDescription" maxlength="300"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="editTaskDueDate">截止日期</label>
+            <input id="editTaskDueDate" type="date">
+          </div>
+          <div class="field">
+            <label for="editTaskDueTime">时间</label>
+            <input id="editTaskDueTime" type="time">
+          </div>
+        </div>
+        <div class="field">
+          <label for="editTaskPriority">优先级</label>
+          <select id="editTaskPriority">
+            <option value="high">高优先级</option>
+            <option value="medium">中优先级</option>
+            <option value="low">低优先级</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelEditBtn" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "ocean-todo-tasks-v1";
+      const MODEL_CONFIG_KEY = "ocean-todo-model-config-v1";
+      const MODEL_API_KEY_SESSION = "ocean-todo-model-api-key";
+      const priorityWeight = { high: 3, medium: 2, low: 1 };
+      const priorityText = { high: "高优先级", medium: "中优先级", low: "低优先级" };
+      const priorityColor = { high: "#df5260", medium: "#ee9c3b", low: "#12a77b" };
+
+      const els = {
+        addForm: document.getElementById("addTaskForm"),
+        taskList: document.getElementById("taskList"),
+        search: document.getElementById("searchInput"),
+        status: document.getElementById("statusFilter"),
+        sort: document.getElementById("sortSelect"),
+        total: document.getElementById("totalCount"),
+        active: document.getElementById("activeCount"),
+        done: document.getElementById("doneCount"),
+        overdue: document.getElementById("overdueCount"),
+        resultInfo: document.getElementById("resultInfo"),
+        exportImage: document.getElementById("exportImage"),
+        exportPdf: document.getElementById("exportPdf"),
+        imageDialog: document.getElementById("imageDialog"),
+        imageParts: document.getElementById("imageParts"),
+        aiForm: document.getElementById("aiPlannerForm"),
+        aiPrompt: document.getElementById("aiPrompt"),
+        aiChat: document.getElementById("aiChatLog"),
+        aiSubmit: document.getElementById("analyzeScheduleBtn"),
+        voiceButton: document.getElementById("voiceInputBtn"),
+        voiceStatus: document.getElementById("voiceStatus"),
+        modelModeText: document.getElementById("modelModeText"),
+        modelEndpoint: document.getElementById("modelEndpoint"),
+        modelName: document.getElementById("modelName"),
+        modelApiKey: document.getElementById("modelApiKey"),
+        modal: document.getElementById("editModal"),
+        editForm: document.getElementById("editTaskForm"),
+        editId: document.getElementById("editTaskId"),
+        editTitle: document.getElementById("editTaskTitle"),
+        editDescription: document.getElementById("editTaskDescription"),
+        editDueDate: document.getElementById("editTaskDueDate"),
+        editDueTime: document.getElementById("editTaskDueTime"),
+        editPriority: document.getElementById("editTaskPriority"),
+        toastContainer: document.getElementById("toastContainer")
+      };
+
+      let tasks = loadTasks();
+      let exporting = false;
+      let lastFocusedElement = null;
+      let pendingAiTasks = [];
+      let recognition = null;
+      let voicePreparing = false;
+      let voiceHadError = false;
+      let voiceTranscriptReceived = false;
+      let voiceShouldContinue = false;
+      let voiceManualStop = false;
+      let voiceUseLocalRecognition = false;
+      let voiceFinalTranscript = "";
+      let SpeechRecognitionConstructor = null;
+      let voiceRestartTimer = null;
+      let recognitionBaseText = "";
+      let lastAssistantSpeech = "";
+
+      function loadTasks() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return Array.isArray(saved) ? saved : [];
+        } catch (error) {
+          console.warn("无法读取本地任务数据：", error);
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function loadModelConfig() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(MODEL_CONFIG_KEY)) || {};
+          return {
+            endpoint: String(saved.endpoint || ""),
+            model: String(saved.model || ""),
+            apiKey: sessionStorage.getItem(MODEL_API_KEY_SESSION) || ""
+          };
+        } catch (error) {
+          return { endpoint: "", model: "", apiKey: "" };
+        }
+      }
+
+      function fillModelSettings() {
+        const config = loadModelConfig();
+        els.modelEndpoint.value = config.endpoint;
+        els.modelName.value = config.model;
+        els.modelApiKey.value = config.apiKey;
+        updateModelMode(config);
+      }
+
+      function updateModelMode(config = loadModelConfig()) {
+        els.modelModeText.textContent = config.endpoint ? "AI 模型解析" : "本地智能解析";
+      }
+
+      function saveModelSettings() {
+        const endpoint = els.modelEndpoint.value.trim();
+        const model = els.modelName.value.trim();
+        const apiKey = els.modelApiKey.value.trim();
+        localStorage.setItem(MODEL_CONFIG_KEY, JSON.stringify({ endpoint, model }));
+        if (apiKey) sessionStorage.setItem(MODEL_API_KEY_SESSION, apiKey);
+        else sessionStorage.removeItem(MODEL_API_KEY_SESSION);
+        updateModelMode({ endpoint, model, apiKey });
+        showToast(endpoint ? "模型设置已保存" : "已切换为本地智能解析");
+      }
+
+      function makeId() {
+        return typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function localDateKey(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function isOverdue(task) {
+        if (!task.dueDate || task.completed) return false;
+        const today = localDateKey();
+        if (task.dueDate < today) return true;
+        if (task.dueDate > today || !task.dueTime) return false;
+        const now = new Date();
+        const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        return task.dueTime < currentTime;
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return "";
+        const [year, month, day] = dateString.split("-").map(Number);
+        return new Intl.DateTimeFormat("zh-CN", {
+          month: "short",
+          day: "numeric",
+          year: year !== new Date().getFullYear() ? "numeric" : undefined
+        }).format(new Date(year, month - 1, day));
+      }
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>'"]/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          "'": "&#39;",
+          "\"": "&quot;"
+        })[char]);
+      }
+
+      function getVisibleTasks() {
+        const query = els.search.value.trim().toLocaleLowerCase("zh-CN");
+        const status = els.status.value;
+
+        return tasks
+          .filter(task => {
+            const searchable = `${task.title} ${task.description || ""}`.toLocaleLowerCase("zh-CN");
+            const matchesQuery = !query || searchable.includes(query);
+            const matchesStatus = status === "all"
+              || (status === "active" && !task.completed)
+              || (status === "completed" && task.completed)
+              || (status === "overdue" && isOverdue(task));
+            return matchesQuery && matchesStatus;
+          })
+          .sort((a, b) => {
+            switch (els.sort.value) {
+              case "dueAsc":
+                return `${a.dueDate || "9999-12-31"}T${a.dueTime || "23:59"}`
+                  .localeCompare(`${b.dueDate || "9999-12-31"}T${b.dueTime || "23:59"}`)
+                  || Number(a.completed) - Number(b.completed);
+              case "priority":
+                return priorityWeight[b.priority] - priorityWeight[a.priority]
+                  || b.createdAt - a.createdAt;
+              case "title":
+                return a.title.localeCompare(b.title, "zh-CN");
+              default:
+                return b.createdAt - a.createdAt;
+            }
+          });
+      }
+
+      function taskTemplate(task) {
+        const overdue = isOverdue(task);
+        const description = task.description
+          ? `<p class="task-desc">${escapeHTML(task.description)}</p>`
+          : "";
+        const dueTag = task.dueDate
+          ? `<span class="tag ${overdue ? "overdue" : ""}">◷ ${overdue ? "已逾期 · " : ""}${escapeHTML(formatDate(task.dueDate))}${task.dueTime ? ` · ${escapeHTML(task.dueTime)}` : ""}</span>`
+          : "";
+
+        return `
+          <article class="task-card ${task.completed ? "completed" : ""}" style="--priority-color: ${priorityColor[task.priority] || priorityColor.medium}">
+            <button class="check-button" type="button" data-action="toggle" data-id="${escapeHTML(task.id)}" aria-label="${task.completed ? "标记为未完成" : "标记为已完成"}" title="${task.completed ? "标记为未完成" : "标记为已完成"}">
+              <span aria-hidden="true">✓</span>
+            </button>
+            <div>
+              <h3 class="task-name">${escapeHTML(task.title)}</h3>
+              ${description}
+              <div class="meta-row">
+                <span class="tag priority-${escapeHTML(task.priority)}">● ${priorityText[task.priority] || priorityText.medium}</span>
+                ${dueTag}
+                ${task.completed ? '<span class="tag">已完成</span>' : ""}
+              </div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" type="button" data-action="edit" data-id="${escapeHTML(task.id)}" aria-label="编辑任务：${escapeHTML(task.title)}" title="编辑">✎</button>
+              <button class="icon-btn delete" type="button" data-action="delete" data-id="${escapeHTML(task.id)}" aria-label="删除任务：${escapeHTML(task.title)}" title="删除">⌫</button>
+            </div>
+          </article>`;
+      }
+
+      function render() {
+        const visibleTasks = getVisibleTasks();
+        const hasFilters = Boolean(els.search.value.trim() || els.status.value !== "all");
+
+        if (visibleTasks.length) {
+          els.taskList.innerHTML = visibleTasks.map(taskTemplate).join("");
+        } else {
+          els.taskList.innerHTML = `
+            <div class="empty-state">
+              <div>
+                <div class="empty-illustration" aria-hidden="true"></div>
+                <h3>${hasFilters ? "没有找到匹配任务" : "这里还是一片平静海面"}</h3>
+                <p>${hasFilters ? "试试调整搜索词或筛选条件。" : "从左侧添加第一项待办，让今天的计划启航。"}</p>
+                ${hasFilters ? '<button class="btn btn-ghost" id="clearFiltersBtn" type="button" style="margin-top:16px">清除筛选</button>' : ""}
+              </div>
+            </div>`;
+
+          document.getElementById("clearFiltersBtn")?.addEventListener("click", () => {
+            els.search.value = "";
+            els.status.value = "all";
+            render();
+          });
+        }
+
+        const completed = tasks.filter(task => task.completed).length;
+        const overdue = tasks.filter(isOverdue).length;
+        els.total.textContent = tasks.length;
+        els.active.textContent = tasks.length - completed;
+        els.done.textContent = completed;
+        els.overdue.textContent = overdue;
+        els.resultInfo.textContent = `显示 ${visibleTasks.length} 项`;
+        updateExportButtons(visibleTasks.length);
+      }
+
+      function updateExportButtons(count) {
+        els.exportImage.disabled = els.exportPdf.disabled = exporting || !count;
+      }
+
+      // Both formats share a fixed layout, independent of screen size or scroll position.
+      const sheetWidth = 800;
+      const sheetTop = 148;
+      const sheetBottom = 52;
+      const a4Height = 1132;
+      const cardGap = 12;
+      const cardPadding = 66; // Space for top/bottom margins and the metadata row.
+      const fontFamily = '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      const titleFont = "bold 20px " + fontFamily;
+      const noteFont = "16px " + fontFamily;
+      const smallFont = "15px " + fontFamily;
+      const segmenter = typeof Intl.Segmenter === "function"
+        ? new Intl.Segmenter("zh-CN", { granularity: "grapheme" }) : null;
+
+      function wrapTaskText(ctx, text, font, height) {
+        ctx.font = font;
+        const lines = [];
+        for (const paragraph of text.split(/\r\n?|\n/)) {
+          let line = "";
+          const chars = segmenter ? segmenter.segment(paragraph) : paragraph;
+          for (const item of chars) {
+            const char = item.segment ?? item;
+            if (line && ctx.measureText(line + char).width > sheetWidth - 132) {
+              lines.push({ text: line, font, height });
+              line = "";
+            }
+            line += char;
+          }
+          lines.push({ text: line, font, height });
+        }
+        return lines;
+      }
+
+      function layoutTasks(items, pdf) {
+        const ctx = document.createElement("canvas").getContext("2d");
+        // Limit each 2x PNG to under 16 megapixels for mobile browsers.
+        const limit = (pdf ? a4Height : 4800) - sheetTop - sheetBottom;
+        const pages = [];
+        let page;
+        items.forEach((task, index) => {
+          const lines = wrapTaskText(ctx, task.title, titleFont, 28);
+          if (task.description) lines.push(...wrapTaskText(ctx, task.description, noteFont, 24));
+          const status = task.completed ? "已完成" : isOverdue(task) ? "已逾期" : "进行中";
+          const due = [task.dueDate, task.dueTime].filter(Boolean).join(" ");
+          let start = 0;
+          while (start < lines.length) {
+            // Keep each task together unless it is taller than an entire page.
+            let end = start;
+            let height = cardPadding;
+            while (end < lines.length && height + lines[end].height <= limit) {
+              height += lines[end++].height;
+            }
+            if (!page || page.used + cardGap + height > limit) {
+              page = { cards: [], used: 0 };
+              pages.push(page);
+            }
+            if (page.used) page.used += cardGap;
+            page.cards.push({
+              number: index + 1, continued: start > 0, lines: lines.slice(start, end),
+              y: sheetTop + page.used, height, status, due, priority: task.priority
+            });
+            page.used += height;
+            start = end;
+          }
+        });
+        return {
+          pages, pdf, date: localDateKey(), total: items.length,
+          completed: items.filter(task => task.completed).length
+        };
+      }
+
+      function drawSheet(report, index) {
+        const page = report.pages[index];
+        const height = report.pdf ? a4Height : sheetTop + page.used + sheetBottom;
+        const canvas = document.createElement("canvas");
+        canvas.width = sheetWidth * 2;
+        canvas.height = height * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(2, 2);
+        ctx.textBaseline = "middle";
+        function label(text, x, y, font, color, align = "left") {
+          ctx.font = font;
+          ctx.fillStyle = color;
+          ctx.textAlign = align;
+          ctx.fillText(text, x, y);
+        }
+
+        ctx.fillStyle = "#eff8fa";
+        ctx.fillRect(0, 0, sheetWidth, height);
+        const sea = ctx.createLinearGradient(0, 0, sheetWidth, 128);
+        sea.addColorStop(0, "#06364a");
+        sea.addColorStop(1, "#0888a9");
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, 0, sheetWidth, 128);
+        ctx.fillStyle = "rgba(139, 226, 243, 0.16)";
+        ctx.beginPath();
+        ctx.moveTo(330, 128);
+        ctx.bezierCurveTo(510, 128, 540, 36, 800, 95);
+        ctx.lineTo(800, 128);
+        ctx.fill();
+        label("待办清单", 34, 48, "bold 32px " + fontFamily, "#fff");
+        label("共 " + report.total + " 项    ·    进行中 " + (report.total - report.completed)
+          + " 项    ·    已完成 " + report.completed + " 项", 35, 92, noteFont, "#dff8fc");
+        label("导出于 " + report.date, 766, 48, noteFont, "#fff", "right");
+
+        for (const card of page.cards) {
+          const { y, status, priority } = card;
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.roundRect(28, y, 744, card.height, 16);
+          ctx.fill();
+          label(String(card.number).padStart(2, "0"), 56, y + 30, "bold 16px " + fontFamily, "#087ea4", "center");
+          if (card.continued) label("续", 56, y + 55, smallFont, "#087ea4", "center");
+          let top = y + 16;
+          for (const line of card.lines) {
+            label(line.text, 84, top + line.height / 2, line.font, line.font === titleFont ? "#123847" : "#526f7c");
+            top += line.height;
+          }
+          const metaY = y + card.height - 26;
+          ctx.fillStyle = priorityColor[priority] || priorityColor.medium;
+          ctx.beginPath();
+          ctx.arc(90, metaY, 5, 0, Math.PI * 2);
+          ctx.fill();
+          label(priorityText[priority] || priorityText.medium, 103, metaY, smallFont, "#526f7c");
+          if (card.due) label("截止 " + card.due, 190, metaY, smallFont, "#526f7c");
+          const statusColor = { "已逾期": "#c33b4c", "已完成": "#08815e", "进行中": "#087ea4" };
+          label(status, 748, metaY, "bold " + smallFont, statusColor[status], "right");
+        }
+        label("潮汐待办   /   Ocean Todo", 34, height - 26, smallFont, "#537682");
+        label((index + 1) + " / " + report.pages.length, 766, height - 26, smallFont, "#537682", "right");
+        return canvas;
+      }
+
+      async function encodeSheet(report, index) {
+        const canvas = drawSheet(report, index);
+        try {
+          const type = report.pdf ? "image/jpeg" : "image/png";
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, type, 0.94));
+          if (!blob || blob.type !== type) throw new Error("图片编码失败");
+          return blob;
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
+      }
+
+      // Embed one JPEG per A4 page so Chinese glyphs render offline without a font download.
+      async function buildPdf(report) {
+        const chunks = [];
+        const offsets = [0];
+        let size = 0;
+        function append(part) {
+          // All non-binary PDF syntax below is ASCII. Offsets are measured in bytes.
+          chunks.push(part);
+          size += typeof part === "string" ? part.length : part.size;
+        }
+        function object(id, dictionary, stream) {
+          offsets[id] = size;
+          append(`${id} 0 obj\n<< ${dictionary} >>\n`);
+          if (stream) {
+            append("stream\n");
+            append(stream);
+            append("\nendstream\n");
+          }
+          append("endobj\n");
+        }
+
+        append("%PDF-1.4\n");
+        append(new Blob([new Uint8Array([37, 226, 227, 207, 211, 10])]));
+        const refs = report.pages.map((_, i) => `${4 + i * 2} 0 R`);
+        object(1, "/Type /Catalog /Pages 2 0 R");
+        object(2, `/Type /Pages /Count ${refs.length} /Kids [${refs.join(" ")}] /MediaBox [0 0 595.28 841.89]`);
+        const paint = "q 595.28 0 0 841.89 0 0 cm /Sheet Do Q";
+        object(3, "/Length " + paint.length, paint);
+        for (let i = 0; i < refs.length; i++) {
+          const jpeg = await encodeSheet(report, i);
+          const id = 4 + i * 2;
+          object(id, `/Type /Page /Parent 2 0 R /Contents 3 0 R /Resources << /XObject << /Sheet ${id + 1} 0 R >> >>`);
+          object(id + 1, `/Type /XObject /Subtype /Image /Width ${sheetWidth * 2} /Height ${a4Height * 2} `
+            + `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size}`, jpeg);
+        }
+        const xref = size;
+        append(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+        for (const offset of offsets.slice(1)) append(String(offset).padStart(10, "0") + " 00000 n \n");
+        append(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+        return new Blob(chunks, { type: "application/pdf" });
+      }
+
+      function downloadFile(blob, name) {
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+
+      function offerImageParts(report, name) {
+        // Each click starts one download, avoiding automatic multi-download blocking.
+        report.pages.forEach((page, i) => {
+          const button = document.createElement("button");
+          button.className = "btn btn-ghost";
+          const label = `第 ${i + 1} 张（任务 ${page.cards[0].number}–${page.cards.at(-1).number}）`;
+          button.textContent = "下载" + label;
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+              const image = await encodeSheet(report, i);
+              downloadFile(image, `${name}-${String(i + 1).padStart(2, "0")}.png`);
+              button.textContent = "✓ 重新下载" + label;
+            } catch (error) {
+              console.error(error);
+              button.textContent = "下载失败，重试" + label;
+            } finally {
+              button.disabled = false;
+            }
+          });
+          els.imageParts.appendChild(button);
+        });
+        els.imageDialog.showModal();
+      }
+
+      async function exportTasks(pdf) {
+        if (exporting) return;
+        const items = getVisibleTasks();
+        if (!items.length) return showToast("当前没有可导出的任务");
+        exporting = true;
+        updateExportButtons(items.length);
+        const button = pdf ? els.exportPdf : els.exportImage;
+        const label = button.querySelector("span");
+        const original = label.textContent;
+        label.textContent = "生成中…";
+        try {
+          const report = layoutTasks(items, pdf);
+          const name = "待办清单-" + report.date;
+          if (!pdf && report.pages.length > 1) {
+            offerImageParts(report, name);
+            return;
+          }
+          const file = pdf ? await buildPdf(report) : await encodeSheet(report, 0);
+          downloadFile(file, name + (pdf ? ".pdf" : ".png"));
+          showToast(`已生成${pdf ? " PDF" : "图片"}，共 ${items.length} 项任务`);
+        } catch (error) {
+          console.error("任务导出失败", error);
+          showToast("导出失败，请缩小筛选范围后重试");
+        } finally {
+          label.textContent = original;
+          exporting = false;
+          updateExportButtons(getVisibleTasks().length);
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        window.setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateX(12px)";
+          window.setTimeout(() => toast.remove(), 220);
+        }, 2200);
+      }
+
+      function addTask(event) {
+        event.preventDefault();
+        const formData = new FormData(els.addForm);
+        const title = String(formData.get("title") || "").trim();
+        if (!title) return;
+
+        tasks.push({
+          id: makeId(),
+          title,
+          description: String(formData.get("description") || "").trim(),
+          dueDate: String(formData.get("dueDate") || ""),
+          dueTime: String(formData.get("dueTime") || ""),
+          priority: String(formData.get("priority") || "medium"),
+          completed: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        saveTasks();
+        els.addForm.reset();
+        document.getElementById("taskPriority").value = "medium";
+        render();
+        document.getElementById("taskTitle").focus();
+        showToast("任务已添加");
+      }
+
+      function toggleTask(id) {
+        const task = tasks.find(item => item.id === id);
+        if (!task) return;
+        task.completed = !task.completed;
+        task.updatedAt = Date.now();
+        saveTasks();
+        render();
+        showToast(task.completed ? "任务已完成，干得漂亮！" : "任务已恢复为进行中");
+      }
+
+      function deleteTask(id) {
+        const task = tasks.find(item => item.id === id);
+        if (!task) return;
+        if (!window.confirm(`确定删除“${task.title}”吗？此操作无法撤销。`)) return;
+        tasks = tasks.filter(item => item.id !== id);
+        saveTasks();
+        render();
+        showToast("任务已删除");
+      }
+
+      function openEditModal(id) {
+        const task = tasks.find(item => item.id === id);
+        if (!task) return;
+        lastFocusedElement = document.activeElement;
+        els.editId.value = task.id;
+        els.editTitle.value = task.title;
+        els.editDescription.value = task.description || "";
+        els.editDueDate.value = task.dueDate || "";
+        els.editDueTime.value = task.dueTime || "";
+        els.editPriority.value = task.priority || "medium";
+        els.modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        window.setTimeout(() => els.editTitle.focus(), 0);
+      }
+
+      function closeEditModal() {
+        els.modal.classList.remove("open");
+        document.body.style.overflow = "";
+        if (lastFocusedElement instanceof HTMLElement) lastFocusedElement.focus();
+      }
+
+      function updateTask(event) {
+        event.preventDefault();
+        const task = tasks.find(item => item.id === els.editId.value);
+        const title = els.editTitle.value.trim();
+        if (!task || !title) return;
+        task.title = title;
+        task.description = els.editDescription.value.trim();
+        task.dueDate = els.editDueDate.value;
+        task.dueTime = els.editDueTime.value;
+        task.priority = els.editPriority.value;
+        task.updatedAt = Date.now();
+        saveTasks();
+        closeEditModal();
+        render();
+        showToast("任务修改已保存");
+      }
+
+      function chineseNumberToInt(value) {
+        if (value == null || value === "") return 0;
+        if (/^\d+$/.test(value)) return Number(value);
+        const digits = { "零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+        if (value === "十") return 10;
+        if (value.includes("十")) {
+          const [tens, ones] = value.split("十");
+          return (tens ? digits[tens] : 1) * 10 + (ones ? digits[ones] : 0);
+        }
+        return digits[value] ?? 0;
+      }
+
+      function parseTimeFromText(text) {
+        const pattern = /(凌晨|早上|早晨|上午|中午|下午|傍晚|晚上)?\s*([0-2]?\d|[零〇一二两三四五六七八九十]{1,3})\s*(?:[:：点时])\s*(半|[0-5]?\d|[零〇一二两三四五六七八九十]{1,3})?\s*分?/;
+        const match = text.match(pattern);
+        if (!match) return { time: "", matched: "" };
+
+        const period = match[1] || "";
+        let hour = chineseNumberToInt(match[2]);
+        let minute = match[3] === "半" ? 30 : chineseNumberToInt(match[3] || "0");
+        if (["下午", "傍晚", "晚上"].includes(period) && hour < 12) hour += 12;
+        if (period === "中午" && hour < 11) hour += 12;
+        if (period === "凌晨" && hour === 12) hour = 0;
+        if (hour > 23 || minute > 59) return { time: "", matched: match[0] };
+        return {
+          time: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+          matched: match[0]
+        };
+      }
+
+      function inferPriority(text) {
+        if (/(紧急|重要|必须|务必|尽快|优先|截止|马上)/.test(text)) return "high";
+        if (/(有空|如果来得及|不急|可选|顺便|抽空)/.test(text)) return "low";
+        return "medium";
+      }
+
+      function cleanTaskTitle(segment, matchedTime) {
+        let title = segment
+          .replace(matchedTime, "")
+          .replace(/(今天|今日|本日)/g, "")
+          .replace(/^(前|之前|以前)\s*/g, "")
+          .replace(/^(?:我|我们)?(?:大概|计划|安排|需要|要|得|会|想|准备|记得|先|再|然后|接着|之后|最后)+\s*/g, "")
+          .replace(/^(上午|中午|下午|晚上|早上|早晨|傍晚|凌晨)\s*/g, "")
+          .replace(/(必须|务必|尽快|有空的话|如果来得及)\s*/g, "")
+          .replace(/^[：:、\-\s]+|[，,。；;\s]+$/g, "")
+          .trim();
+        if (!title) title = segment.trim();
+        return title.slice(0, 80);
+      }
+
+      function isActionableTask(title, hadTime = false) {
+        const compact = String(title || "").replace(/\s+/g, "");
+        if (!compact || compact.length < 2) return false;
+        if (/^(你好|您好|哈喽|嗨|谢谢|好的|嗯+|啊+|呃+|那个|就是|没了|就这些)$/.test(compact)) return false;
+        if (/(帮我|请帮|生成|整理|制作).*(待办|任务|清单)/.test(compact)) return false;
+        if (/(帮我|请帮|生成|整理|制作)(?:一下)?$/.test(compact)) return false;
+        if (/(我?今天)?(?:要|需要|想|准备|计划|先|再|去)$/.test(compact)) return false;
+        if (/(然后|接着|最后|之后|再|先)$/.test(compact)) return false;
+
+        const actionWords = /(完成|处理|整理|回复|联系|审核|提交|确认|跟进|准备|参加|开会|会议|拜访|写|制作|修改|检查|学习|复习|阅读|看书|吃饭|吃|健身|跑步|运动|洗澡|洗漱|回家|购买|买|采购|取货|取|送|接人|打电话|沟通|汇报|预约|缴费|打扫|清洁|做饭|上班|下班|休息|睡觉|出发|打印|签字|付款|报销|发邮件|邮件)/;
+        return hadTime || actionWords.test(compact) || /^去[\u4e00-\u9fff]{2,}/.test(compact);
+      }
+
+      function removeAssistantCommands(text) {
+        return text
+          .replace(/(?:请|麻烦)?帮我(?:把|将)?[^，。；]*?(?:生成|整理|制作)[^，。；]*?(?:待办|任务|清单)[^，。；]*/g, "")
+          .replace(/(?:请|麻烦)?(?:生成|整理|制作)(?:一下)?(?:今天|今日)?(?:的)?(?:待办|任务|清单)[^，。；]*/g, "")
+          .replace(/(?:就这些|以上就是|没别的了|谢谢你?|谢谢)$/g, "");
+      }
+
+      function deduplicateTasks(items) {
+        const unique = [];
+        items.forEach(task => {
+          const key = task.title.replace(/[\s，,。；;、]/g, "");
+          const sameIndex = unique.findIndex(existing => existing.title.replace(/[\s，,。；;、]/g, "") === key);
+          if (sameIndex >= 0) return;
+
+          const shorterIndex = unique.findIndex(existing => {
+            const existingKey = existing.title.replace(/[\s，,。；;、]/g, "");
+            return key.includes(existingKey) || existingKey.includes(key);
+          });
+          if (shorterIndex >= 0) {
+            const existingKey = unique[shorterIndex].title.replace(/[\s，,。；;、]/g, "");
+            if (key.length > existingKey.length) unique[shorterIndex] = task;
+            return;
+          }
+          unique.push(task);
+        });
+        return unique;
+      }
+
+      function localScheduleParser(text) {
+        const normalizedText = removeAssistantCommands(String(text || ""))
+          .replace(/(?:你好|您好|哈喽|嗨)[，,。；;、\s]*/g, "")
+          .replace(/(?:嗯+|啊+|呃+|那个|就是|然后呢)[，,。；;、\s]*/g, "")
+          .replace(/(?:然后|接着|之后|最后|随后|再然后)(?=[^，,。；;、])/g, "，")
+          .replace(/再(?=(?:去|做|完成|处理|整理|回复|联系|审核|提交|参加|开会|健身|运动|洗澡|回家|买|取|送|学习|阅读|休息|睡觉))/g, "，");
+
+        const segments = normalizedText
+          .replace(/\r?\n/g, "，")
+          .split(/[，,。；;、！？!?]+/)
+          .map(item => item.trim())
+          .filter(Boolean)
+          .slice(0, 30);
+
+        const sourceSegments = segments.length ? segments : [normalizedText.trim()];
+        const parsedTasks = sourceSegments.map(segment => {
+          const parsedTime = parseTimeFromText(segment);
+          const title = cleanTaskTitle(segment, parsedTime.matched);
+          return {
+            title,
+            description: "",
+            time: parsedTime.time,
+            priority: inferPriority(segment),
+            actionable: isActionableTask(title, Boolean(parsedTime.time))
+          };
+        }).filter(task => task.title && task.actionable)
+          .map(({ actionable, ...task }) => task);
+
+        const uniqueTasks = deduplicateTasks(parsedTasks).slice(0, 20);
+
+        return {
+          tasks: uniqueTasks,
+          reply: uniqueTasks.length
+            ? `我已过滤问候、重复内容和无关表达，整理出 ${uniqueTasks.length} 项明确任务。`
+            : "我没有识别到明确、完整的待办事项。请说清楚要做什么，例如“下午两点审核合同”。"
+        };
+      }
+
+      function normalizeAiTasks(items) {
+        if (!Array.isArray(items)) return [];
+        return items.slice(0, 20).map(item => {
+          const title = String(item?.title || item?.task || "").trim().slice(0, 80);
+          const rawTime = String(item?.time || item?.dueTime || "").trim();
+          const parsedTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(rawTime)
+            ? rawTime
+            : parseTimeFromText(rawTime).time;
+          const priority = ["high", "medium", "low"].includes(item?.priority) ? item.priority : "medium";
+          return {
+            title,
+            description: String(item?.description || "").trim().slice(0, 300),
+            time: parsedTime,
+            priority
+          };
+        }).filter(task => task.title);
+      }
+
+      function extractJson(text) {
+        const cleaned = String(text || "").replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start < 0 || end <= start) throw new Error("模型未返回可识别的 JSON");
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+
+      async function callModelPlanner(text, config) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 35000);
+        const headers = { "Content-Type": "application/json" };
+        if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
+
+        const systemPrompt = `你是一个严格的中文日程规划助手。今天日期是 ${localDateKey()}。只提取用户本人明确要完成的实际行动，忽略问候、语气词、闲聊、重复内容、自我纠正、对助手的指令和没有说完整的半句话。例如“你好”“帮我生成待办清单”“我今天要先去”都不能成为任务。将“然后、接着、最后”等连接的多个动作拆成独立任务，合并重复或含义重叠的任务；不确定是不是任务时宁可不输出。识别时间并统一成 HH:MM 24小时制；没有时间则为空字符串。priority 只能是 high、medium 或 low。只返回 JSON，不要使用 Markdown，格式为 {"reply":"给用户的简短中文回复","tasks":[{"title":"任务名称","description":"必要的补充说明","time":"HH:MM 或空字符串","priority":"medium"}]}`;
+        const body = {
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: text }
+          ],
+          temperature: 0.2
+        };
+        if (config.model) body.model = config.model;
+
+        try {
+          const response = await fetch(config.endpoint, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(body),
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error(`接口请求失败（${response.status}）`);
+          const data = await response.json();
+          let payload = data;
+          if (!Array.isArray(data.tasks)) {
+            const content = data?.choices?.[0]?.message?.content
+              ?? data?.output_text
+              ?? data?.output?.[0]?.content?.[0]?.text
+              ?? data?.result;
+            payload = typeof content === "string" ? extractJson(content) : content;
+          }
+          const normalized = normalizeAiTasks(payload?.tasks);
+          if (!normalized.length) throw new Error("模型没有生成有效任务");
+          return {
+            tasks: normalized,
+            reply: String(payload?.reply || `已为你整理出 ${normalized.length} 项任务。`).slice(0, 300)
+          };
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
+
+      function appendChatMessage(role, text) {
+        const message = document.createElement("div");
+        message.className = `message ${role === "user" ? "user" : ""}`;
+        message.textContent = text;
+        els.aiChat.appendChild(message);
+        els.aiChat.scrollTop = els.aiChat.scrollHeight;
+        return message;
+      }
+
+      function addLoadingMessage() {
+        const loading = document.createElement("div");
+        loading.className = "message loading";
+        loading.setAttribute("aria-label", "正在整理日程");
+        loading.innerHTML = "<span></span><span></span><span></span>";
+        els.aiChat.appendChild(loading);
+        els.aiChat.scrollTop = els.aiChat.scrollHeight;
+        return loading;
+      }
+
+      function renderAiPreview(result, source) {
+        pendingAiTasks = normalizeAiTasks(result.tasks);
+        lastAssistantSpeech = result.reply || `已经为你整理出 ${pendingAiTasks.length} 项今日任务。`;
+        appendChatMessage("assistant", lastAssistantSpeech);
+
+        const card = document.createElement("div");
+        card.className = "preview-card";
+        card.innerHTML = `
+          <div class="preview-head">
+            <strong>今日任务预览</strong>
+            <span class="preview-source">${escapeHTML(source)} · ${pendingAiTasks.length} 项</span>
+          </div>
+          <div class="preview-list">
+            ${pendingAiTasks.map((task, index) => `
+              <label class="preview-task">
+                <input type="checkbox" data-ai-index="${index}" checked aria-label="选择任务：${escapeHTML(task.title)}">
+                <span class="preview-time">${escapeHTML(task.time || "待安排")}</span>
+                <span class="preview-name">${escapeHTML(task.title)}</span>
+                <span class="priority-dot" style="background:${priorityColor[task.priority]}" title="${priorityText[task.priority]}"></span>
+              </label>`).join("")}
+          </div>
+          <div class="preview-actions">
+            <button class="speak-btn" type="button" data-action="speak-ai-result">🔊 朗读结果</button>
+            <button class="btn btn-primary" type="button" data-action="add-ai-tasks">＋ 加入今日清单</button>
+          </div>`;
+        els.aiChat.appendChild(card);
+        els.aiChat.scrollTop = els.aiChat.scrollHeight;
+      }
+
+      function setAiBusy(isBusy) {
+        els.aiSubmit.disabled = isBusy;
+        els.aiPrompt.disabled = isBusy;
+        els.aiSubmit.textContent = isBusy ? "正在整理…" : "✦ 生成今日清单";
+      }
+
+      async function analyzeSchedule(event) {
+        event.preventDefault();
+        const text = els.aiPrompt.value.trim();
+        if (!text) {
+          showToast("请先描述一下今天的安排");
+          els.aiPrompt.focus();
+          return;
+        }
+
+        els.aiChat.querySelectorAll('[data-action="add-ai-tasks"]').forEach(button => {
+          button.disabled = true;
+          button.textContent = "已生成新方案";
+        });
+        appendChatMessage("user", text);
+        els.aiPrompt.value = "";
+        const loading = addLoadingMessage();
+        const config = loadModelConfig();
+        setAiBusy(true);
+
+        try {
+          if (config.endpoint) {
+            try {
+              const result = await callModelPlanner(text, config);
+              loading.remove();
+              renderAiPreview(result, "AI 模型解析");
+            } catch (error) {
+              console.warn("模型解析失败，已使用本地解析：", error);
+              const fallback = localScheduleParser(text);
+              fallback.reply = `模型接口暂时不可用，已使用本地解析整理出 ${fallback.tasks.length} 项任务。`;
+              loading.remove();
+              renderAiPreview(fallback, "本地回退解析");
+              showToast(error.name === "AbortError" ? "模型请求超时，已切换本地解析" : error.message);
+            }
+          } else {
+            const result = localScheduleParser(text);
+            loading.remove();
+            renderAiPreview(result, "本地智能解析");
+          }
+        } finally {
+          loading.remove();
+          setAiBusy(false);
+          els.aiPrompt.focus();
+        }
+      }
+
+      function addAiTasks(previewCard, button) {
+        const selectedIndexes = [...previewCard.querySelectorAll("input[data-ai-index]:checked")]
+          .map(input => Number(input.dataset.aiIndex));
+        if (!selectedIndexes.length) {
+          showToast("请至少选择一项任务");
+          return;
+        }
+
+        const timestamp = Date.now();
+        selectedIndexes.forEach((index, order) => {
+          const item = pendingAiTasks[index];
+          if (!item) return;
+          tasks.push({
+            id: makeId(),
+            title: item.title,
+            description: item.description,
+            dueDate: localDateKey(),
+            dueTime: item.time,
+            priority: item.priority,
+            completed: false,
+            createdAt: timestamp + order,
+            updatedAt: timestamp + order
+          });
+        });
+        saveTasks();
+        els.status.value = "all";
+        els.sort.value = "dueAsc";
+        render();
+        button.disabled = true;
+        button.textContent = `已加入 ${selectedIndexes.length} 项`;
+        showToast(`已将 ${selectedIndexes.length} 项任务加入今日清单`);
+      }
+
+      function speakAssistantResult() {
+        if (!("speechSynthesis" in window)) {
+          showToast("当前浏览器不支持语音朗读");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(lastAssistantSpeech);
+        utterance.lang = "zh-CN";
+        utterance.rate = 1;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function setVoiceStatus(message, type = "") {
+        els.voiceStatus.textContent = `语音状态：${message}`;
+        els.voiceStatus.classList.toggle("error", type === "error");
+        els.voiceStatus.classList.toggle("success", type === "success");
+      }
+
+      function initializeVoiceStatus() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          setVoiceStatus("当前浏览器不支持，请使用 Chrome 或 Edge", "error");
+        } else if (location.protocol === "file:") {
+          setVoiceStatus("当前为本地预览；若失败请通过 HTTPS 或 localhost 打开");
+        } else if (!window.isSecureContext) {
+          setVoiceStatus("当前页面不是安全连接，麦克风可能被禁止", "error");
+        } else {
+          setVoiceStatus("可用，点击麦克风开始");
+        }
+      }
+
+      function resetVoiceButton() {
+        if (voiceRestartTimer) {
+          window.clearTimeout(voiceRestartTimer);
+          voiceRestartTimer = null;
+        }
+        voicePreparing = false;
+        els.voiceButton.disabled = false;
+        els.voiceButton.classList.remove("listening");
+        els.voiceButton.textContent = "🎙";
+        els.voiceButton.setAttribute("aria-pressed", "false");
+        els.voiceButton.setAttribute("aria-label", "开始语音输入");
+        els.voiceButton.title = "开始语音输入";
+      }
+
+      function getVoiceErrorMessage(error) {
+        const code = typeof error === "string" ? error : error?.error || error?.name || "unknown";
+        const messages = {
+          "not-allowed": "麦克风权限被拒绝。请在浏览器地址栏的权限设置中允许麦克风，然后重试。",
+          "service-not-allowed": "当前浏览器或页面环境禁止语音服务。请使用 Chrome 或 Edge，并通过 HTTPS 或 localhost 打开页面。",
+          "network": "无法连接浏览器语音服务。本地文件或内置预览浏览器可能不支持，请改用 Chrome 或 Edge 打开 HTTPS 页面。",
+          "audio-capture": "没有检测到可用麦克风，请检查系统麦克风和浏览器权限。",
+          "no-speech": "没有听到清晰语音，请靠近麦克风后重试。",
+          "language-not-supported": "当前浏览器没有可用的中文语音识别能力。",
+          "aborted": "语音输入已停止。",
+          "NotAllowedError": "麦克风权限被拒绝。请允许该页面使用麦克风。",
+          "NotFoundError": "没有找到可用麦克风。",
+          "NotReadableError": "麦克风正被其他程序占用，请关闭占用程序后重试。",
+          "SecurityError": "当前页面环境不允许访问麦克风，请通过 HTTPS 或 localhost 打开。"
+        };
+        return messages[code] || `语音识别暂时不可用（${code}）。请使用最新版 Chrome 或 Edge，并检查麦克风权限。`;
+      }
+
+      function reportVoiceError(error, persistent = true) {
+        const message = getVoiceErrorMessage(error);
+        setVoiceStatus(message, "error");
+        showToast(message);
+        if (persistent && error !== "aborted" && error?.error !== "aborted") {
+          appendChatMessage("assistant", `语音输入未能启动：${message}`);
+        }
+      }
+
+      async function requestMicrophoneAccess() {
+        if (!navigator.mediaDevices?.getUserMedia) return;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(track => track.stop());
+      }
+
+      async function canUseLocalRecognition(SpeechRecognition) {
+        if (typeof SpeechRecognition.available !== "function") return false;
+        try {
+          const options = { langs: ["zh-CN"], processLocally: true };
+          let availability = await SpeechRecognition.available(options);
+          if (availability === "available") return true;
+          if (availability === "downloadable" && typeof SpeechRecognition.install === "function") {
+            setVoiceStatus("首次使用，正在准备中文语音包…");
+            const installed = await SpeechRecognition.install({ langs: ["zh-CN"] });
+            if (installed) availability = await SpeechRecognition.available(options);
+            return availability === "available";
+          }
+        } catch (error) {
+          console.warn("本地语音识别不可用，将尝试在线识别：", error);
+        }
+        return false;
+      }
+
+      function renderVoiceTranscript(sessionFinalText = "", sessionInterimText = "") {
+        const currentSessionText = `${sessionFinalText}${sessionInterimText}`.trim();
+        const spokenText = [voiceFinalTranscript, currentSessionText].filter(Boolean).join("，");
+        els.aiPrompt.value = [recognitionBaseText, spokenText].filter(Boolean).join("，");
+      }
+
+      function stopVoiceInput() {
+        voiceShouldContinue = false;
+        voiceManualStop = true;
+        if (voiceRestartTimer) {
+          window.clearTimeout(voiceRestartTimer);
+          voiceRestartTimer = null;
+        }
+        setVoiceStatus("正在结束录音…");
+        if (recognition) recognition.stop();
+        else {
+          resetVoiceButton();
+          setVoiceStatus(voiceTranscriptReceived ? "录音已结束，可以生成清单" : "录音已结束", voiceTranscriptReceived ? "success" : "");
+          els.aiPrompt.focus();
+        }
+      }
+
+      function beginVoiceRecognitionSession() {
+        if (!voiceShouldContinue || !SpeechRecognitionConstructor) return;
+
+        let sessionFinalText = "";
+        let sessionInterimText = "";
+        recognition = new SpeechRecognitionConstructor();
+        recognition.lang = "zh-CN";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        if ("processLocally" in recognition) recognition.processLocally = voiceUseLocalRecognition;
+
+        recognition.onstart = () => {
+          voicePreparing = false;
+          els.voiceButton.disabled = false;
+          els.voiceButton.classList.add("listening");
+          els.voiceButton.textContent = "■";
+          els.voiceButton.setAttribute("aria-pressed", "true");
+          els.voiceButton.setAttribute("aria-label", "停止语音输入");
+          els.voiceButton.title = "停止语音输入";
+          setVoiceStatus(voiceUseLocalRecognition ? "持续聆听中（本地识别），再次点击停止" : "持续聆听中，再次点击停止");
+        };
+
+        recognition.onresult = event => {
+          sessionFinalText = "";
+          sessionInterimText = "";
+          for (let index = 0; index < event.results.length; index += 1) {
+            const transcript = event.results[index][0].transcript;
+            if (event.results[index].isFinal) sessionFinalText += transcript;
+            else sessionInterimText += transcript;
+          }
+          if (sessionFinalText || sessionInterimText) voiceTranscriptReceived = true;
+          renderVoiceTranscript(sessionFinalText, sessionInterimText);
+          setVoiceStatus("持续录音中，已实时转成文字", "success");
+        };
+
+        recognition.onerror = event => {
+          if (event.error === "no-speech") {
+            voiceHadError = false;
+            setVoiceStatus("暂未听到声音，仍在继续聆听");
+            return;
+          }
+          if (event.error === "aborted" && (voiceManualStop || !voiceShouldContinue)) {
+            voiceHadError = false;
+            return;
+          }
+          voiceHadError = true;
+          voiceShouldContinue = false;
+          reportVoiceError(event);
+        };
+
+        recognition.onend = () => {
+          const committedText = `${sessionFinalText}${sessionInterimText}`.trim();
+          if (committedText) {
+            voiceFinalTranscript = [voiceFinalTranscript, committedText].filter(Boolean).join("，");
+            renderVoiceTranscript();
+          }
+          recognition = null;
+
+          if (voiceShouldContinue && !voiceHadError) {
+            setVoiceStatus("识别服务短暂停顿，正在自动继续…");
+            voiceRestartTimer = window.setTimeout(() => {
+              voiceRestartTimer = null;
+              beginVoiceRecognitionSession();
+            }, 250);
+            return;
+          }
+
+          resetVoiceButton();
+          if (!voiceHadError) {
+            setVoiceStatus(voiceTranscriptReceived ? "录音已结束，可以生成清单" : "录音已结束", voiceTranscriptReceived ? "success" : "");
+          }
+          els.aiPrompt.focus();
+        };
+
+        try {
+          recognition.start();
+        } catch (error) {
+          recognition = null;
+          voiceHadError = true;
+          voiceShouldContinue = false;
+          resetVoiceButton();
+          reportVoiceError(error);
+        }
+      }
+
+      async function startVoiceInput() {
+        if (recognition || voiceShouldContinue || voicePreparing) {
+          stopVoiceInput();
+          return;
+        }
+
+        SpeechRecognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognitionConstructor) {
+          reportVoiceError("language-not-supported");
+          return;
+        }
+
+        voicePreparing = true;
+        els.voiceButton.disabled = true;
+        els.voiceButton.textContent = "…";
+        setVoiceStatus("正在检查麦克风权限…");
+
+        try {
+          await requestMicrophoneAccess();
+        } catch (error) {
+          resetVoiceButton();
+          reportVoiceError(error);
+          return;
+        }
+
+        voiceUseLocalRecognition = await canUseLocalRecognition(SpeechRecognitionConstructor);
+        voiceHadError = false;
+        voiceTranscriptReceived = false;
+        voiceShouldContinue = true;
+        voiceManualStop = false;
+        voiceFinalTranscript = "";
+        recognitionBaseText = els.aiPrompt.value.trim();
+        beginVoiceRecognitionSession();
+      }
+
+      els.addForm.addEventListener("submit", addTask);
+      els.editForm.addEventListener("submit", updateTask);
+      els.aiForm.addEventListener("submit", analyzeSchedule);
+      els.search.addEventListener("input", render);
+      els.status.addEventListener("change", render);
+      els.sort.addEventListener("change", render);
+      els.exportImage.addEventListener("click", () => exportTasks(false));
+      els.exportPdf.addEventListener("click", () => exportTasks(true));
+      els.imageDialog.addEventListener("close", () => els.imageParts.replaceChildren());
+      els.voiceButton.addEventListener("click", startVoiceInput);
+      document.getElementById("saveModelSettingsBtn").addEventListener("click", saveModelSettings);
+
+      document.querySelectorAll("[data-prompt]").forEach(button => {
+        button.addEventListener("click", () => {
+          els.aiPrompt.value = button.dataset.prompt;
+          els.aiPrompt.focus();
+        });
+      });
+
+      els.aiChat.addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        if (button.dataset.action === "add-ai-tasks") addAiTasks(button.closest(".preview-card"), button);
+        if (button.dataset.action === "speak-ai-result") speakAssistantResult();
+      });
+
+      els.taskList.addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const { action, id } = button.dataset;
+        if (action === "toggle") toggleTask(id);
+        if (action === "edit") openEditModal(id);
+        if (action === "delete") deleteTask(id);
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeEditModal);
+      document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+      els.modal.addEventListener("click", event => {
+        if (event.target === els.modal) closeEditModal();
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && els.modal.classList.contains("open")) closeEditModal();
+        if (event.key === "Tab" && els.modal.classList.contains("open")) {
+          const focusable = [...els.modal.querySelectorAll("button, input, select, textarea")]
+            .filter(element => !element.disabled);
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      document.getElementById("todayText").textContent = new Intl.DateTimeFormat("zh-CN", {
+        month: "long",
+        day: "numeric",
+        weekday: "short"
+      }).format(new Date());
+
+      fillModelSettings();
+      initializeVoiceStatus();
+      render();
+    })();
+  </script>
+</body>
+</html>
