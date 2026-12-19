@@ -2,311 +2,167 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#087ea4">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07878b">
   <title>潮汐待办 · Ocean Todo</title>
   <style>
     :root {
-      --ocean-950: #06364a;
-      --ocean-900: #07506b;
-      --ocean-800: #086985;
-      --ocean-700: #087ea4;
-      --ocean-600: #0b99c4;
-      --ocean-500: #20b7df;
-      --ocean-300: #8be2f3;
-      --ocean-100: #dff8fc;
-      --ocean-50: #f1fcfe;
-      --ink: #123847;
-      --muted: #617d88;
-      --surface: rgba(255, 255, 255, 0.92);
-      --line: rgba(8, 126, 164, 0.17);
-      --shadow: 0 18px 45px rgba(5, 73, 98, 0.12);
+      --ocean-950: #153c42;
+      --ocean-900: #10595e;
+      --ocean-800: #087b7f;
+      --ocean-700: #07878b;
+      --ocean-600: #0a8f92;
+      --ocean-500: #23b0b1;
+      --ocean-100: #e1f5f3;
+      --ocean-50: #f1faf9;
+      --ink: #1e3339;
+      --muted: #75848a;
+      --surface: white;
+      --line: #e4ecec;
+      --shadow: 0 3px 10px rgba(30, 68, 72, 0.035);
       --danger: #df5260;
-      --warning: #ee9c3b;
-      --success: #12a77b;
-      --radius-xl: 28px;
-      --radius-lg: 20px;
-      --radius-md: 14px;
+      --success: #139c7c;
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --radius-md: 9px;
+      --page-width: min(1140px, 100% - 64px);
     }
 
     * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
     body {
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
-      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 10% 0%, rgba(78, 211, 236, 0.28), transparent 32rem),
-        radial-gradient(circle at 95% 15%, rgba(15, 133, 174, 0.18), transparent 28rem),
-        linear-gradient(160deg, #effcff 0%, #e9f8fb 46%, #f8fdfe 100%);
-      overflow-x: hidden;
+      font: 14px/1.5 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: #f5f8f8;
     }
-
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      z-index: -1;
-      width: 34rem;
-      height: 34rem;
-      border: 1px solid rgba(32, 183, 223, 0.12);
-      border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%;
-      animation: drift 18s linear infinite;
+    body:has(dialog[open]) { overflow: hidden; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, summary, select { cursor: pointer; }
+    button { border: 0; padding: 0; background: none; }
+    button:disabled { cursor: default; opacity: 0.55; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    :focus-visible { outline: 3px solid #34b5b866; outline-offset: 2px; }
+    h1, h2, h3, p { margin: 0; }
+    .topbar { background: white; border-bottom: 1px solid var(--line); }
+    .topbar-inner, .app-shell { width: var(--page-width); margin-inline: auto; }
+    .topbar-inner, .brand, .topbar-actions, .search-wrap, .btn, .progress-info,
+    .toolbar, .status-tabs, .status-tabs button, .sort-wrap, .ai-heading, .ai-title-wrap,
+    .mode-badge, .ai-submit-row, .quick-prompts, .calendar-heading, .calendar-nav,
+    .task-time, .tag, .panel-title, .modal-actions {
+      display: flex;
+      align-items: center;
     }
-
-    body::before { left: -18rem; bottom: -18rem; }
-    body::after { right: -21rem; top: 5rem; animation-direction: reverse; }
-
-    @keyframes drift { to { transform: rotate(360deg); } }
-
-    button,
-    input,
-    select,
-    textarea { font: inherit; }
-
-    button { cursor: pointer; }
-
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    textarea:focus-visible {
-      outline: 3px solid rgba(32, 183, 223, 0.35);
-      outline-offset: 2px;
+    .topbar-inner { min-height: 64px; justify-content: space-between; gap: 20px; }
+    .brand { gap: 10px; font-size: 19px; font-weight: 700; white-space: nowrap; }
+    .brand-mark { display: grid; place-items: center; color: white; background: var(--ocean-600); border-radius: 10px; width: 36px; height: 36px; }
+    .brand small { color: var(--muted); font-size: 13px; font-weight: 500; }
+    .search-wrap { width: min(32%, 360px); min-width: 0; position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; color: #8c9ca1; pointer-events: none; }
+    .search-wrap input { background: #f5f8f8; min-height: 36px; padding-left: 40px; font-size: 13px; }
+    .topbar-actions { gap: 12px; }
+    .btn { justify-content: center; gap: 7px; white-space: nowrap; border-radius: var(--radius-md); min-height: 38px; padding: 0 16px; font-weight: 500; }
+    .btn-primary { background: var(--ocean-600); color: white; }
+    .btn-primary:enabled:hover { background: var(--ocean-800); }
+    .btn-ghost { background: white; border: 1px solid #dce4e5; }
+    .btn-ghost:hover, .icon-btn:hover, .action-menu button:enabled:hover { background: var(--ocean-50); color: var(--ocean-700); }
+    .export-menu, .actions { position: relative; }
+    .action-menu {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 5px);
+      right: 0;
+      padding: 5px;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px #16393c1c;
     }
-
-    .app-shell {
-      width: min(1180px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 32px 0 56px;
-    }
-
+    .action-menu button { display: flex; gap: 8px; align-items: center; width: 100%; min-width: 108px; min-height: 38px; font-size: 13px; padding: 0 12px; white-space: nowrap; border-radius: 7px; }
+    .action-menu .delete { color: var(--danger); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; padding: 28px 0 60px; }
+    .sidebar, .tasks-column { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow); }
     .hero {
       position: relative;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 28px;
+      isolation: isolate;
+      display: flex;
       align-items: center;
-      padding: 34px 38px;
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      min-height: 200px;
+      overflow: hidden;
+      padding: 28px 32px;
       border-radius: var(--radius-xl);
-      color: white;
-      background: linear-gradient(125deg, var(--ocean-950), var(--ocean-700) 58%, var(--ocean-500));
-      box-shadow: 0 24px 60px rgba(4, 83, 113, 0.24);
+      background: linear-gradient(110deg, #dcf5f2, #c0eeeb);
     }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      right: -70px;
-      bottom: -115px;
-      width: 350px;
-      height: 220px;
+    .hero-art { width: 100%; height: 100%; position: absolute; inset: 0; z-index: -1; }
+    .hero-heading { width: min(51%, 320px); }
+    #todayText { font-size: 14px; font-weight: 500; color: #447678; }
+    .hero h1 { margin: 5px 0 20px; font-size: 30px; line-height: 1.35; letter-spacing: -0.03em; color: #103f43; }
+    .progress-info { gap: 8px; color: #476c70; font-size: 13px; }
+    .progress-info strong { color: #126c70; font-weight: 600; }
+    .progress-info #completionPercent { margin-left: auto; }
+    .progress-track { margin-top: 10px; border-radius: 8px; height: 7px; overflow: hidden; background: #ffffffbc; }
+    .progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--ocean-600); transition: width .2s; }
+    .toolbar { padding: 0 22px; min-height: 62px; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+    .status-tabs { align-self: stretch; gap: clamp(16px, 2vw, 30px); }
+    .status-tabs button { position: relative; gap: 6px; color: var(--muted); white-space: nowrap; height: 100%; }
+    .status-tabs button[aria-pressed="true"] { font-weight: 600; color: var(--ocean-700); }
+    .status-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -1px; inset-inline: 0; height: 3px; background: var(--ocean-600); border-radius: 3px; }
+    .count { min-width: 20px; padding: 1px 5px; border-radius: 6px; font-size: 12px; background: #f2f5f6; }
+    [aria-pressed="true"] .count { background: var(--ocean-100); }
+    #overdueCount { color: #d85e54; background: #fff0ed; }
+    .sort-wrap { position: relative; color: #64757c; }
+    .sort-wrap svg { position: absolute; pointer-events: none; }
+    .sort-wrap select { appearance: none; min-height: 36px; padding: 0 0 0 22px; border: none; font-size: 13px; background: transparent; }
+    .task-card {
+      margin-inline: 22px;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto 64px 32px;
+      gap: 16px;
+      align-items: center;
+      min-height: 80px;
+      padding: 15px 0;
+    }
+    .task-card + .task-card { border-top: 1px solid var(--line); }
+    .check-button {
+      display: grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      border: 1.5px solid #bccbce;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.09);
-      box-shadow: -110px -50px 0 rgba(255, 255, 255, 0.055);
-      transform: rotate(-10deg);
+      color: transparent;
     }
+    .check-button:hover { border-color: var(--ocean-600); }
+    .completed .check-button { color: white; background: var(--ocean-600); border-color: var(--ocean-600); }
+    .task-content { overflow-wrap: anywhere; }
+    .task-name { font-size: 15px; font-weight: 600; }
+    .task-desc { margin-top: 4px; color: var(--muted); white-space: pre-wrap; font-size: 13px; }
+    .completed .task-name { text-decoration: line-through; color: var(--muted); }
+    .task-time { gap: 5px; font-size: 12px; color: #647880; }
+    .task-time.overdue { color: #dc6154; }
+    .tag { justify-content: center; padding: 3px 6px; border-radius: 6px; font-size: 12px; white-space: nowrap; }
+    .tag.priority-high { color: #ce504b; background: #fff0ef; }
+    .tag.priority-medium { color: #bb7917; background: #fff6e2; }
+    .tag.priority-low { color: #23886e; background: #e8f8ef; }
+    .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted); }
+    .empty-state { min-height: 285px; display: grid; place-items: center; padding: 40px 20px; text-align: center; }
+    .empty-state p { font-size: 13px; margin-top: 6px; color: var(--muted); }
+    .empty-state .btn { margin: 18px auto 0; }
+    .empty-illustration { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 16px; color: var(--ocean-700); border-radius: 50%; background: var(--ocean-100); }
+    .filter-date { margin: 14px 22px 0; font-size: 13px; padding: 4px 10px; border-radius: 12px; background: var(--ocean-100); color: var(--ocean-800); }
 
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      color: #baf1fa;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .brand-mark {
-      display: inline-grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      color: var(--ocean-900);
-      background: rgba(255, 255, 255, 0.9);
-      box-shadow: 0 8px 20px rgba(3, 52, 70, 0.18);
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(2rem, 4.5vw, 3.8rem);
-      line-height: 1.05;
-      letter-spacing: -0.045em;
-    }
-
-    .hero p {
-      max-width: 620px;
-      margin: 14px 0 0;
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 1rem;
-      line-height: 1.75;
-    }
-
-    .today-card {
-      position: relative;
-      z-index: 1;
-      min-width: 184px;
-      padding: 20px 22px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 22px;
-      text-align: right;
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(10px);
-    }
-
-    .today-card small { color: #baf1fa; }
-    .today-card strong { display: block; margin-top: 6px; font-size: 1.35rem; }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin: 22px 0;
-    }
-
-    .stat-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-height: 90px;
-      padding: 18px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: var(--surface);
-      box-shadow: 0 10px 30px rgba(8, 98, 128, 0.07);
-    }
-
-    .stat-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 44px;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      color: var(--ocean-700);
-      background: var(--ocean-100);
-    }
-
-    .stat-card:nth-child(2) .stat-icon { color: #966314; background: #fff4d9; }
-    .stat-card:nth-child(3) .stat-icon { color: var(--success); background: #def8ee; }
-    .stat-card:nth-child(4) .stat-icon { color: var(--danger); background: #ffebee; }
-    .stat-label { display: block; color: var(--muted); font-size: 0.82rem; }
-    .stat-value { display: block; margin-top: 2px; font-size: 1.5rem; line-height: 1; }
-
-    .ai-planner {
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 22px;
-      padding: 26px;
-      background:
-        radial-gradient(circle at 100% 0%, rgba(32, 183, 223, 0.15), transparent 24rem),
-        var(--surface);
-    }
-
-    .ai-planner::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 5px;
-      background: linear-gradient(var(--ocean-500), var(--ocean-800));
-    }
-
-    .ai-heading {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-
-    .ai-title-wrap { display: flex; align-items: center; gap: 13px; }
-
-    .ai-avatar {
-      display: grid;
-      place-items: center;
-      flex: 0 0 48px;
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      color: white;
-      font-size: 1.25rem;
-      background: linear-gradient(135deg, var(--ocean-800), var(--ocean-500));
-      box-shadow: 0 10px 24px rgba(8, 126, 164, 0.24);
-    }
-
-    .ai-heading h2 { margin: 0; font-size: 1.25rem; }
-    .ai-heading p { margin: 5px 0 0; color: var(--muted); font-size: 0.86rem; }
-
-    .mode-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 34px;
-      padding: 0 12px;
-      border: 1px solid rgba(8, 126, 164, 0.18);
-      border-radius: 999px;
-      color: var(--ocean-800);
-      background: var(--ocean-50);
-      font-size: 0.78rem;
-      font-weight: 750;
-      white-space: nowrap;
-    }
-
-    .mode-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 0 4px rgba(18, 167, 123, 0.12);
-    }
-
-    .ai-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .ai-chat {
-      display: grid;
-      gap: 12px;
-      max-height: 330px;
-      min-height: 128px;
-      margin-bottom: 14px;
-      padding: 14px;
-      overflow-y: auto;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: linear-gradient(155deg, #f4fcfe, #fbfeff);
-    }
-
-    .message {
-      width: fit-content;
-      max-width: min(88%, 680px);
-      padding: 11px 14px;
-      border-radius: 15px 15px 15px 4px;
-      color: var(--ink);
-      background: white;
-      box-shadow: 0 5px 16px rgba(8, 98, 128, 0.07);
-      line-height: 1.65;
-      font-size: 0.88rem;
-    }
-
-    .message.user {
-      justify-self: end;
-      border-radius: 15px 15px 4px 15px;
-      color: white;
-      background: linear-gradient(120deg, var(--ocean-800), var(--ocean-600));
-    }
-
+    .ai-planner, .calendar-panel { padding: 20px; }
+    .ai-heading, .calendar-heading, .panel-title { justify-content: space-between; gap: 10px; }
+    .ai-title-wrap { gap: 8px; }
+    .ai-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--ocean-700); background: var(--ocean-100); }
+    .ai-heading h2, .calendar-heading h2 { font-size: 16px; }
+    .mode-badge { gap: 5px; font-size: 11px; color: var(--ocean-700); }
+    .mode-dot { width: 6px; height: 6px; background: var(--success); border-radius: 50%; }
+    .ai-chat { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; max-height: 340px; overflow-y: auto; margin: 14px 0; }
+    .message { font-size: 13px; color: #657a80; line-height: 1.7; overflow-wrap: anywhere; }
+    .message.user { justify-self: end; max-width: 92%; padding: 9px 12px; color: var(--ocean-900); border-radius: 10px; background: var(--ocean-50); }
     .message.loading { display: inline-flex; align-items: center; gap: 5px; }
     .message.loading span {
       width: 7px;
@@ -321,84 +177,44 @@
     @keyframes thinking { to { transform: translateY(-5px); opacity: 0.45; } }
 
     .ai-compose { display: grid; gap: 10px; }
-
     .ai-input-wrap { position: relative; }
-    .ai-input-wrap textarea {
-      min-height: 106px;
-      padding: 14px 54px 14px 14px;
-      line-height: 1.6;
-    }
-
-    .mic-btn {
-      position: absolute;
-      right: 9px;
-      bottom: 9px;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 13px;
-      color: var(--ocean-800);
-      background: var(--ocean-100);
-      font-size: 1.05rem;
-    }
-
-    .mic-btn.listening {
-      color: white;
-      background: var(--danger);
-      animation: pulse 1.1s infinite;
-    }
-
-    @keyframes pulse {
-      50% { box-shadow: 0 0 0 7px rgba(223, 82, 96, 0.15); }
-    }
-
-    .ai-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .ai-submit-row .btn-primary { width: auto; min-width: 150px; }
-    .ai-hint { color: var(--muted); font-size: 0.76rem; line-height: 1.5; }
-    .voice-status {
-      display: block;
-      margin-top: 3px;
-      color: var(--ocean-800);
-      font-weight: 700;
-    }
+    .ai-input-wrap textarea { display: block; min-height: 94px; padding: 10px 42px 10px 12px; background: #fbfdfd; font-size: 13px; }
+    .mic-btn { position: absolute; right: 8px; bottom: 9px; width: 32px; height: 32px; color: var(--ocean-700); background: var(--ocean-100); border-radius: 50%; }
+    .mic-btn.listening { color: white; background: var(--danger); }
+    .quick-prompts { flex-wrap: wrap; gap: 6px; }
+    .prompt-chip { min-height: 27px; padding: 0 10px; font-size: 12px; color: #587377; background: #f3f7f7; border-radius: 7px; }
+    .prompt-chip:hover { background: var(--ocean-100); }
+    .ai-submit-row .btn { width: 100%; }
+    .voice-status { margin-top: 6px; font-size: 12px; color: var(--muted); }
     .voice-status.error { color: var(--danger); }
     .voice-status.success { color: var(--success); }
+    .model-settings { margin-top: 12px; }
+    .model-settings summary { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12px; }
+    .model-settings summary::after { content: "⌄"; }
+    .model-settings[open] summary::after { transform: rotate(180deg); }
+    .settings-body { padding-top: 12px; }
+    .ai-hint { display: block; color: var(--muted); font-size: 12px; }
+    .preview-actions { flex-wrap: wrap; }
+    .preview-actions .btn { padding: 0 9px; font-size: 13px; }
+    .calendar-panel { padding-bottom: 16px; }
+    .calendar-heading { margin-bottom: 16px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; align-items: center; text-align: center; font-size: 13px; }
+    .weekday { color: var(--muted); padding: 6px 0; font-size: 12px; }
+    .calendar-day { width: 34px; height: 34px; border-radius: 50%; position: relative; justify-self: center; }
+    .calendar-day.outside { color: #b4bfc2; }
+    .calendar-day:hover, .calendar-day[aria-pressed="true"] { background: var(--ocean-100); color: var(--ocean-800); }
+    .calendar-day[aria-current="date"] { color: white; background: var(--ocean-600); }
+    .calendar-day.has-tasks::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; left: calc(50% - 2px); bottom: 3px; background: var(--ocean-600); }
+    .calendar-day[aria-current="date"]::after { background: white; }
+    .calendar-day[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--ocean-700); }
+    .calendar-today { font-size: 12px; color: var(--ocean-700); padding: 4px 8px; }
 
-    .quick-prompts { display: flex; flex-wrap: wrap; gap: 7px; }
-    .prompt-chip {
-      min-height: 34px;
-      padding: 0 11px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--ocean-800);
-      background: white;
-      font-size: 0.77rem;
-    }
-    .prompt-chip:hover { border-color: var(--ocean-500); background: var(--ocean-50); }
-
-    .model-settings {
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.78);
-    }
-
-    .model-settings summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 50px;
-      padding: 0 15px;
-      cursor: pointer;
-      color: var(--ocean-950);
-      font-size: 0.87rem;
-      font-weight: 750;
-      list-style: none;
-    }
-    .model-settings summary::-webkit-details-marker { display: none; }
-    .model-settings summary::after { content: "＋"; color: var(--ocean-700); }
-    .model-settings[open] summary::after { content: "−"; }
-
-    .settings-body { padding: 0 15px 15px; }
+    .form-panel { width: min(500px, calc(100% - 32px)); padding: 24px; color: var(--ink); max-height: calc(100dvh - 32px); }
+    .form-panel::backdrop { background: rgba(13, 40, 44, .38); }
+    .form-panel .btn-primary { width: 100%; }
+    .panel-title { margin-bottom: 20px; }
+    .panel-title h2, .panel-title h3 { font-size: 18px; }
+    .panel-title p { margin-top: 4px; color: var(--muted); font-size: 13px; }
     .settings-body .field { margin-bottom: 11px; }
     .settings-body input { min-height: 44px; font-size: 0.82rem; }
 
@@ -462,39 +278,6 @@
       font-size: 0.76rem;
     }
 
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-    }
-
-    .panel {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-xl);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-    }
-
-    .form-panel {
-      position: sticky;
-      top: 18px;
-      padding: 24px;
-    }
-
-    .panel-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .panel-title h2,
-    .panel-title h3 { margin: 0; font-size: 1.15rem; }
-
-    .panel-title p { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
-
     .field { margin-bottom: 15px; }
 
     .field label {
@@ -511,11 +294,12 @@
     select,
     textarea {
       width: 100%;
-      min-height: 46px;
-      border: 1px solid #cce4ea;
-      border-radius: 12px;
+      min-width: 0;
+      min-height: 42px;
+      border: 1px solid #dce6e6;
+      border-radius: 9px;
       color: var(--ink);
-      background: rgba(249, 254, 255, 0.9);
+      background: white;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
@@ -537,217 +321,13 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 9px;
     }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 46px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 13px;
-      font-weight: 750;
-      transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
-
-    .btn-primary {
-      width: 100%;
-      color: white;
-      background: linear-gradient(115deg, var(--ocean-800), var(--ocean-500));
-      box-shadow: 0 10px 24px rgba(8, 126, 164, 0.24);
-    }
-
-    .btn-primary:hover { box-shadow: 0 13px 28px rgba(8, 126, 164, 0.32); }
-
-    .btn-ghost {
-      color: var(--ocean-800);
-      background: var(--ocean-50);
-      border: 1px solid var(--line);
-    }
-
-    .list-panel { min-width: 0; padding: 24px; }
-
-    .list-panel .panel-title { flex-wrap: wrap; }
-    .list-heading, .export-actions { display: flex; align-items: center; gap: 10px; }
-    .export-actions .btn { min-height: 38px; padding: 0 12px; gap: 6px; font-size: 0.84rem; }
-    .export-actions .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
-    .export-actions .btn:enabled:hover { background: var(--ocean-100); }
 
     .image-dialog { width: min(400px, 92vw); padding: 24px; color: var(--ink); background: white; }
     .image-dialog::backdrop { background: rgba(6, 54, 74, 0.45); }
     .image-parts { display: grid; gap: 10px; }
-
-    .toolbar {
-      display: grid;
-      grid-template-columns: minmax(180px, 1fr) 150px 150px;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .search-wrap { position: relative; }
-    .search-wrap svg {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ocean-700);
-      pointer-events: none;
-    }
-    .search-wrap input { padding-left: 42px; }
-
-    .task-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .task-card {
-      position: relative;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      gap: 14px;
-      align-items: start;
-      padding: 18px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: white;
-      box-shadow: 0 7px 22px rgba(14, 92, 117, 0.055);
-      animation: rise 0.28s ease both;
-      transition: border-color 0.2s, transform 0.2s, opacity 0.2s;
-    }
-
-    .task-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: var(--priority-color, var(--ocean-500));
-    }
-
-    .task-card:hover { transform: translateY(-2px); border-color: rgba(8, 126, 164, 0.32); }
-    .task-card.completed { opacity: 0.72; background: #f8fcfd; }
-    .task-card.completed .task-name { text-decoration: line-through; color: var(--muted); }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .check-button {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 1px solid #b8dce5;
-      border-radius: 14px;
-      color: transparent;
-      background: var(--ocean-50);
-      transition: all 0.2s;
-    }
-
-    .check-button:hover { border-color: var(--ocean-500); }
-    .completed .check-button { color: white; border-color: var(--success); background: var(--success); }
-
-    .task-name {
-      margin: 1px 0 6px;
-      overflow-wrap: anywhere;
-      color: var(--ocean-950);
-      font-size: 1.02rem;
-    }
-
-    .task-desc {
-      margin: 0 0 11px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .meta-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 28px;
-      padding: 0 9px;
-      border-radius: 999px;
-      color: var(--ocean-800);
-      background: var(--ocean-100);
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .tag.priority-high { color: #a62d3a; background: #ffebee; }
-    .tag.priority-medium { color: #9a631c; background: #fff3d7; }
-    .tag.priority-low { color: #17745b; background: #def8ee; }
-    .tag.overdue { color: white; background: var(--danger); }
-
-    .actions { display: flex; gap: 6px; }
-
-    .icon-btn {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 13px;
-      color: var(--ocean-800);
-      background: var(--ocean-50);
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .icon-btn:hover { color: white; background: var(--ocean-700); }
-    .icon-btn.delete:hover { background: var(--danger); }
-
-    .empty-state {
-      display: grid;
-      place-items: center;
-      min-height: 330px;
-      padding: 40px 20px;
-      text-align: center;
-      border: 1px dashed #aed6e0;
-      border-radius: var(--radius-lg);
-      color: var(--muted);
-      background: linear-gradient(160deg, rgba(241, 252, 254, 0.7), rgba(255, 255, 255, 0.9));
-    }
-
-    .empty-illustration {
-      position: relative;
-      width: 118px;
-      height: 82px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      background: linear-gradient(150deg, var(--ocean-100), #c0eff7);
-    }
-
-    .empty-illustration::before,
-    .empty-illustration::after {
-      content: "";
-      position: absolute;
-      left: -18px;
-      right: -18px;
-      height: 16px;
-      border-radius: 50%;
-      border-top: 4px solid var(--ocean-500);
-    }
-    .empty-illustration::before { bottom: 21px; }
-    .empty-illustration::after { bottom: 4px; opacity: 0.5; }
-
-    .empty-state h3 { margin: 0 0 8px; color: var(--ocean-950); }
-    .empty-state p { max-width: 330px; margin: 0; line-height: 1.65; }
-
-    .result-info { color: var(--muted); font-size: 0.83rem; white-space: nowrap; }
 
     .modal-backdrop {
       position: fixed;
@@ -820,43 +400,160 @@
       border: 0;
     }
 
-    @media (max-width: 900px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .ai-layout { grid-template-columns: 1fr; }
-      .workspace { grid-template-columns: 1fr; }
-      .form-panel { position: static; }
+    @media (max-width: 1030px) {
+      :root { --page-width: calc(100% - 36px); }
+      .workspace { grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; }
+      .toolbar { padding: 0 14px; }
+      .status-tabs { gap: 13px; }
+      .task-card { gap: 10px; margin-inline: 14px; }
+      .hero-heading { width: 58%; }
     }
+    @media (min-width: 681px) and (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .brand small { display: none; }
+      .sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    }
+
+    .mobile-bar, .mobile-filter, .priority-options, #cancelAddBtn { display: none; }
+    .task-meta { display: contents; }
 
     @media (max-width: 680px) {
-      .app-shell { width: min(100% - 20px, 1180px); padding-top: 10px; }
-      .hero { grid-template-columns: 1fr; padding: 26px 22px; }
-      .today-card { width: fit-content; min-width: 170px; text-align: left; }
-      .toolbar { grid-template-columns: 1fr; }
-      .ai-heading { flex-direction: column; }
-      .ai-submit-row { align-items: stretch; flex-direction: column; }
-      .ai-submit-row .btn-primary { width: 100%; }
-      .message { max-width: 94%; }
-      .task-card { grid-template-columns: auto minmax(0, 1fr); }
-      .actions { grid-column: 2; justify-content: flex-end; }
-      .panel, .hero { border-radius: 22px; }
-    }
-
-    @media (max-width: 450px) {
-      .export-actions { width: 100%; }
-      .export-actions .btn { flex: 1; padding: 0 6px; min-height: 42px; }
-      .stats { grid-template-columns: 1fr 1fr; gap: 9px; }
-      .stat-card { min-height: 78px; padding: 12px; gap: 10px; }
-      .stat-icon { width: 38px; height: 38px; flex-basis: 38px; }
-      .stat-value { font-size: 1.25rem; }
-      .form-grid { grid-template-columns: 1fr; gap: 0; }
-      .form-panel, .list-panel, .ai-planner { padding: 18px; }
-      .preview-task { grid-template-columns: auto 50px minmax(0, 1fr); }
-      .priority-dot { display: none; }
-      .preview-actions { align-items: stretch; flex-direction: column; }
-      .preview-actions .btn { width: 100%; }
-      .task-card { padding: 15px; gap: 10px; }
-      .toast-container { left: 12px; right: 12px; bottom: 12px; }
-      .toast { min-width: 0; }
+      :root {
+        --gutter: clamp(12px, 4vw, 20px);
+        --page-width: calc(100% - 2 * var(--gutter));
+        --dock-space: calc(82px + env(safe-area-inset-bottom));
+      }
+      html { scroll-padding-bottom: var(--dock-space); }
+      .topbar { padding-top: env(safe-area-inset-top); }
+      .topbar-inner { min-height: 58px; gap: 2px; }
+      .brand { font-size: 18px; gap: 8px; margin-right: auto; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand small, #openAddBtn, .export-menu summary > :not(:first-child),
+      .sidebar, .toolbar .sort-wrap, .status-tabs .count { display: none; }
+      .btn, .preview-actions .btn, .action-menu button, .filter-date, .model-settings summary,
+      .speak-btn, .prompt-chip, .calendar-today { min-height: 44px; }
+      .icon-btn, .mic-btn, .export-menu summary {
+        width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none;
+      }
+      .search-wrap { width: 44px; }
+      .search-wrap svg { left: 13px; color: var(--ink); }
+      .search-wrap input { font-size: 16px; min-height: 44px; }
+      .search-wrap:not(:focus-within) input:placeholder-shown {
+        opacity: 0; cursor: pointer; padding: 0;
+      }
+      .topbar-inner:has(#searchInput:is(:focus, :not(:placeholder-shown))) .brand { display: none; }
+      .search-wrap:has(input:is(:focus, :not(:placeholder-shown))) { flex: 1; }
+      .workspace { grid-template-columns: minmax(0, 1fr); padding: 14px 0 var(--dock-space); }
+      .tasks-column { gap: 14px; }
+      .hero {
+        --banner-height: clamp(138px, 34vw, 172px);
+        min-height: var(--banner-height);
+        padding: 16px var(--gutter);
+      }
+      .hero-art {
+        width: max(100%, calc(3.8 * var(--banner-height)));
+        left: auto;
+        right: min(0px, calc((100% - 3.8 * var(--banner-height)) * 0.22));
+      }
+      .hero-heading { width: clamp(158px, 55%, 260px); }
+      .hero h1 { font-size: 24px; margin: 4px 0 14px; }
+      #todayText, .progress-info { font-size: 12px; }
+      .progress-info { gap: 4px; }
+      .progress-track { margin-top: 7px; height: 6px; }
+      .toolbar { min-height: 52px; padding: 0 5px; gap: 0; }
+      .mobile-filter { display: grid; color: #536970; }
+      .status-tabs { flex: 1; gap: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .status-tabs button { min-height: 44px; justify-content: center; }
+      .status-tabs button[aria-pressed="true"]::after { inset-inline: 18%; }
+      .task-card {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        grid-template-areas: "check content more" "check meta more";
+        margin-inline: 4px;
+        gap: 4px 2px;
+        padding: 13px 0;
+        min-height: 76px;
+      }
+      .task-content { grid-area: content; }
+      .task-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .actions { grid-area: more; }
+      .actions.above .action-menu { top: auto; bottom: calc(100% + 5px); }
+      .task-meta { grid-area: meta; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; }
+      .task-time:not(:has(svg)) { display: none; }
+      .task-time { gap: 3px; }
+      .tag { font-size: 11px; padding: 2px 6px; }
+      .check-button {
+        grid-area: check; width: 44px; height: 44px; border: none; position: relative;
+      }
+      .check-button::before {
+        content: ""; position: absolute; inset: 11px; border: 1.5px solid #bccbce; border-radius: 50%;
+      }
+      .completed .check-button { background: transparent; }
+      .completed .check-button::before { background: var(--ocean-600); border-color: var(--ocean-600); }
+      .check-button svg { position: relative; }
+      .mobile-bar {
+        position: fixed; inset: auto 0 0; z-index: 8;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+        padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+        background: white; border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 16px #143c4008;
+      }
+      .mobile-bar .btn { min-height: 46px; padding: 0 6px; border-radius: 12px; font-weight: 600; }
+      .mobile-bar .btn-ghost { background: var(--ocean-50); color: var(--ocean-800); border-color: #c6e8e6; }
+      .toast-container { left: var(--gutter); right: var(--gutter); bottom: var(--dock-space); pointer-events: none; }
+      .toast { min-width: 0; overflow-wrap: anywhere; }
+      .form-panel, .modal {
+        max-height: calc(100dvh - 32px); padding: 12px var(--gutter) 18px;
+        overscroll-behavior: contain;
+      }
+      .modal-backdrop { grid-template-columns: minmax(0, 1fr); padding: var(--gutter); }
+      .form-panel { width: min(480px, var(--page-width)); max-width: 100%; }
+      .panel-title { margin-bottom: 12px; }
+      .panel-title .icon-btn, #closeSheet { font-size: 24px; margin-right: -8px; }
+      .field { min-width: 0; margin-bottom: 12px; }
+      .field input, .field select, .field textarea, .ai-input-wrap textarea {
+        font-size: 16px; min-height: 44px;
+      }
+      .field textarea { min-height: 76px; }
+      .form-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; }
+      .form-grid input { padding-inline: 5px; max-width: 100%; font-size: clamp(13px, 4vw, 16px); }
+      #taskPriority { display: none; }
+      .priority-options, .add-actions, .modal-actions {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      }
+      .priority-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .priority-options button { min-height: 44px; border: 1px solid #dce6e6; border-radius: 9px; }
+      .priority-options button[aria-pressed="true"] {
+        border-color: var(--ocean-600); color: var(--ocean-800); background: var(--ocean-50);
+      }
+      #cancelAddBtn { display: flex; }
+      .add-actions, .modal-actions { margin-top: 20px; }
+      .modal-actions .btn { min-width: 0; }
+      .mobile-sheet {
+        position: fixed; inset: auto 0 0; margin: auto auto 0; padding: 0 0 env(safe-area-inset-bottom);
+        border: none; border-radius: 20px 20px 0 0;
+        width: min(100%, 520px); max-width: 100%; max-height: calc(100dvh - 24px);
+        color: var(--ink); overscroll-behavior: contain;
+      }
+      .mobile-sheet::backdrop { background: rgba(13, 40, 44, .38); }
+      #closeSheet { position: absolute; top: 10px; right: var(--gutter); }
+      .mobile-sheet .panel { border: none; padding: 10px var(--gutter) 16px; box-shadow: none; }
+      .ai-heading, .calendar-heading { padding-right: 40px; min-height: 44px; gap: 4px; }
+      .ai-title-wrap { white-space: nowrap; }
+      .mode-badge { margin-left: auto; }
+      .ai-compose { grid-template-columns: minmax(0, 1fr); }
+      .ai-chat { max-height: min(340px, 42dvh); }
+      .ai-input-wrap textarea { min-height: 100px; padding-right: 58px; }
+      .prompt-chip { flex: auto; padding-inline: 5px; }
+      .preview-card { padding: 10px; }
+      .preview-actions > * { flex: auto; }
+      .mobile-sheet .toast-container { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+      .mobile-sheet .sort-wrap { margin: 10px var(--gutter) 0; width: calc(100% - 3 * var(--gutter) - 36px); }
+      .mobile-sheet .sort-wrap svg { left: 10px; }
+      .mobile-sheet .sort-wrap select { appearance: auto; border: 1px solid var(--line); min-height: 44px; padding-left: 32px; font-size: 16px; }
+      .mobile-sheet .calendar-panel { padding-inline: min(var(--gutter), (100% - 308px) / 2); }
+      .calendar-heading { padding: 0 8px; margin-bottom: 4px; }
+      .calendar-day { width: 44px; height: 44px; }
+      .calendar-today { min-width: 44px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -869,82 +566,166 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10c3-6 7-7 11-3s6 3 9 0M2 16c3-6 7-7 11-3s6 3 9 0M6 20c2-3 4-3 7-1s5 1 6 0"/></svg></span>
+        潮汐待办<small>Ocean Todo</small>
+      </div>
+      <div class="search-wrap">
+        <label class="sr-only" for="searchInput">搜索任务</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input id="searchInput" type="search" placeholder="搜索名称或说明…">
+      </div>
+      <div class="topbar-actions">
+        <details class="export-menu">
+          <summary class="btn btn-ghost" aria-label="导出任务">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            <span>导出</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="action-menu export-actions" role="group" aria-label="导出当前显示的任务">
+            <button type="button" id="exportImage" title="将当前显示的任务导出为 PNG 图片" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 18 5-5 3 3 5-6 5 6"/>
+              </svg>
+              <span>导出图片</span>
+            </button>
+            <button type="button" id="exportPdf" title="将当前显示的任务导出为 A4 PDF" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 11v7m-3-3 3 3 3-3"/>
+              </svg>
+              <span>导出 PDF</span>
+            </button>
+          </div>
+        </details>
+        <button class="btn btn-primary" type="button" id="openAddBtn" aria-haspopup="dialog" aria-label="新增待办">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="plusIcon" d="M12 5v14M5 12h14"/></svg><span>新增待办</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
   <main class="app-shell">
-    <header class="hero">
-      <div>
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">≈</span>
-          Ocean Todo
-        </div>
-        <h1>让每件事，都有清晰航向。</h1>
-      </div>
-      <div class="today-card" aria-label="今天日期">
-        <small>今天</small>
-        <strong id="todayText"></strong>
-      </div>
-    </header>
-
-    <section class="stats" aria-label="任务统计">
-      <article class="stat-card">
-        <span class="stat-icon" aria-hidden="true">☰</span>
-        <div><span class="stat-label">全部任务</span><strong class="stat-value" id="totalCount">0</strong></div>
-      </article>
-      <article class="stat-card">
-        <span class="stat-icon" aria-hidden="true">◷</span>
-        <div><span class="stat-label">进行中</span><strong class="stat-value" id="activeCount">0</strong></div>
-      </article>
-      <article class="stat-card">
-        <span class="stat-icon" aria-hidden="true">✓</span>
-        <div><span class="stat-label">已完成</span><strong class="stat-value" id="doneCount">0</strong></div>
-      </article>
-      <article class="stat-card">
-        <span class="stat-icon" aria-hidden="true">!</span>
-        <div><span class="stat-label">已逾期</span><strong class="stat-value" id="overdueCount">0</strong></div>
-      </article>
-    </section>
-
-    <section class="panel ai-planner" aria-labelledby="aiPlannerTitle">
-      <div class="ai-heading">
-        <div class="ai-title-wrap">
-          <span class="ai-avatar" aria-hidden="true">✦</span>
-          <div>
-            <h2 id="aiPlannerTitle">智能日程助手</h2>
-            <p>说说你今天的安排，我会整理成可执行的工作清单</p>
+    <div class="workspace">
+      <section class="tasks-column" aria-labelledby="mainTitle">
+        <header class="hero">
+          <div class="hero-heading">
+            <time id="todayText"></time>
+            <h1 id="mainTitle">我的任务</h1>
+            <div class="progress-info">
+              <span>已完成 <strong id="completionRatio">0 / 0</strong> 项任务</span>
+              <strong id="completionPercent">0%</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true"><span id="completionBar"></span></div>
           </div>
-        </div>
-        <span class="mode-badge"><span class="mode-dot" aria-hidden="true"></span><span id="modelModeText">本地智能解析</span></span>
-      </div>
-
-      <div class="ai-layout">
-        <div>
+          <svg class="hero-art" viewBox="0 0 760 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0.9" y2="0.6">
+                <stop stop-color="#e2f7f5"/>
+                <stop offset="1" stop-color="#bfecef"/>
+              </linearGradient>
+              <radialGradient id="sunlight">
+                <stop stop-color="#ffe6ad"/>
+                <stop offset="1" stop-color="#fff5db" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="swell" x2="0.9" y2="0.5">
+                <stop stop-color="#a3e5e2"/><stop offset="1" stop-color="#55c1c7"/>
+              </linearGradient>
+              <linearGradient id="mist">
+                <stop stop-color="#e3f8f5"/>
+                <stop offset="0.38" stop-color="#e3f8f5" stop-opacity=".86"/>
+                <stop offset=".69" stop-color="#e3f8f5" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#sky)" d="M0 0h760v200H0z"/>
+            <ellipse cx="540" cy="101" rx="188" ry="115" fill="url(#sunlight)"/>
+            <circle cx="540" cy="100" r="37" fill="#ffce8b"/>
+            <path d="M397 66h59m-47-6h29m237-31h53m-37 5h43M481 96h49m32 7h32" fill="none" stroke="white" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+            <path d="M421 73q7-3 13 4 2-7 10-8m16-17q8-3 15 5 3-9 11-10m-49-7q5-1 9 4 4-6 9-7" fill="none" stroke="#50959f" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M300 115q63-41 118-16t116 20q49-5 86-21t61-4q28 7 79-28v83H300Z" fill="#a5dfe1"/>
+            <path d="M290 136q92-45 150-28t132 13q61-4 117-19t71-14v90H290Z" fill="#80d1d6"/>
+            <path d="M146 143q106-29 215-21t164 4q65-9 127 1t108-6v79H146Z" fill="#b2edeb"/>
+            <path d="M512 132h52m-40 6h28m-50 6h38m14 0h13m-40 6h21" stroke="#fff4ce" stroke-width="3" stroke-linecap="round"/>
+            <path d="M0 200q130-47 263-48t185 4q92 12 172-7t140-15v66Z" fill="url(#swell)"/>
+            <g transform="translate(629 47)">
+              <path d="M0 0v97" stroke="#286977" stroke-width="2"/>
+              <path d="M1 1l20 5-20 7Z" fill="#ed8864"/>
+              <path d="M-4 13q-11 29-44 66l44 5Z" fill="#fffdf3"/>
+              <path d="M4 18q31 30 37 62L4 85Z" fill="#fff"/>
+              <path d="M4 18q28 36 25 64l12-2Q35 48 4 18" fill="#d6f1ee"/>
+              <path d="M-41 89h87l-14 13h-60Z" fill="#216c7c"/>
+              <path d="M-40 89h85l-4 4h-76Z" fill="#f9aa77"/>
+            </g>
+            <path d="M-20 192Q110 166 260 184T500 180Q595 141 677 150T780 146V220H0Z" fill="#82dbd8"/>
+            <path d="M305 200q106-37 215-19t240-13v32Z" fill="#4fbac1"/>
+            <path d="M414 177q75-14 140 0t148-1M583 155h37m10 0h24m-51 6h38m66-24h28" fill="none" stroke="white" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+            <path fill="url(#mist)" d="M0 0h760v200H0z"/>
+          </svg>
+        </header>
+        <section class="panel list-panel" aria-label="任务列表">
+          <div class="toolbar">
+            <div class="status-tabs" role="group" aria-label="按状态筛选">
+              <input id="statusFilter" type="hidden" value="all">
+              <button type="button" data-status="all">全部<span class="count" id="totalCount">0</span></button>
+              <button type="button" data-status="active">进行中<span class="count" id="activeCount">0</span></button>
+              <button type="button" data-status="completed">已完成<span class="count" id="doneCount">0</span></button>
+              <button type="button" data-status="overdue">已逾期<span class="count" id="overdueCount">0</span></button>
+            </div>
+            <button class="icon-btn mobile-filter" type="button" aria-label="排序和日期筛选" aria-haspopup="dialog" id="openFilters">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#sortIcon"/></svg>
+            </button>
+            <div class="sort-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="sortIcon" d="M4 5h15M4 10h10M4 15h5M18 10v10m-3-3 3 3 3-3"/></svg>
+              <label class="sr-only" for="sortSelect">任务排序</label>
+            <select id="sortSelect">
+              <option value="createdDesc">最新创建</option>
+              <option value="dueAsc" selected>按截止时间</option>
+              <option value="priority">按优先级</option>
+              <option value="title">按名称</option>
+            </select>
+            </div>
+          </div>
+          <button class="filter-date" type="button" id="clearDateFilter" hidden></button>
+          <span class="sr-only" id="resultInfo" aria-live="polite"></span>
+          <div class="task-list" id="taskList" aria-live="polite"></div>
+        </section>
+      </section>
+      <aside class="sidebar">
+        <section class="panel ai-planner" aria-labelledby="aiPlannerTitle">
+          <div class="ai-heading">
+            <div class="ai-title-wrap">
+              <span class="ai-avatar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="plannerIcon" d="M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6m-3 12v4m-2-2h4"/></svg></span>
+              <h2 id="aiPlannerTitle">智能日程助手</h2>
+            </div>
+            <span class="mode-badge"><span class="mode-dot" aria-hidden="true"></span><span id="modelModeText">本地智能解析</span></span>
+          </div>
           <div class="ai-chat" id="aiChatLog" aria-live="polite">
-            <div class="message">你好！你可以输入或直接说：“上午九点开项目会，十一点前整理报价，下午两点审核合同，五点去健身。”我会帮你拆成今天的任务。</div>
+            <div class="message">说说你今天的安排，我会帮你整理成可执行的任务清单。</div>
           </div>
-
           <form class="ai-compose" id="aiPlannerForm">
             <div class="ai-input-wrap">
               <label class="sr-only" for="aiPrompt">描述今天的安排</label>
-              <textarea id="aiPrompt" maxlength="1200" placeholder="例如：今天上午先回复客户邮件，10点参加销售会议，下午把合同审核完，晚上有空整理明天计划……"></textarea>
+              <textarea id="aiPrompt" maxlength="1200" placeholder="例如：上午 9 点开项目会，下午 2 点审核合同，晚上 7 点去健身……"></textarea>
               <button class="mic-btn" id="voiceInputBtn" type="button" aria-label="开始语音输入" aria-pressed="false" title="语音输入">🎙</button>
-            </div>
-            <div class="ai-submit-row">
-              <span class="ai-hint">
-                支持自然语言、时间和优先级识别；语音功能建议在 HTTPS 页面使用。
-                <span class="voice-status" id="voiceStatus">语音状态：等待使用</span>
-              </span>
-              <button class="btn btn-primary" id="analyzeScheduleBtn" type="submit">✦ 生成今日清单</button>
             </div>
             <div class="quick-prompts" aria-label="日程示例">
               <button class="prompt-chip" type="button" data-prompt="上午9点开部门会议，11点前回复客户邮件，下午2点审核合同，5点整理明天的计划">工作日安排</button>
               <button class="prompt-chip" type="button" data-prompt="今天必须完成项目报价，下午联系三家供应商，有空的话整理桌面文件，晚上7点健身">轻重缓急</button>
               <button class="prompt-chip" type="button" data-prompt="早上8点半吃早餐，9点开始专注工作，中午12点休息，下午3点复盘项目，晚上阅读半小时">全天节奏</button>
             </div>
+            <div class="ai-submit-row">
+              <button class="btn btn-primary" id="analyzeScheduleBtn" type="submit">✦ 生成今日清单</button>
+            </div>
           </form>
-        </div>
-
-        <details class="model-settings" id="modelSettings">
+          <div class="voice-status" id="voiceStatus" aria-live="polite"></div>
+          <details class="model-settings" id="modelSettings">
           <summary>模型接口设置</summary>
           <div class="settings-body">
+            <p class="ai-hint">支持自然语言、时间和优先级识别。语音功能建议在 HTTPS 页面使用。</p>
             <div class="field">
               <label for="modelEndpoint">接口地址</label>
               <input id="modelEndpoint" type="url" placeholder="https://your-domain.com/api/plan" autocomplete="off">
@@ -961,107 +742,82 @@
             <button class="btn btn-ghost" id="saveModelSettingsBtn" type="button">保存模型设置</button>
           </div>
         </details>
-      </div>
-    </section>
-
-    <section class="workspace">
-      <aside class="panel form-panel">
-        <div class="panel-title">
-          <div>
-            <h2>新增待办</h2>
-            <p>给今天设定一个明确目标</p>
-          </div>
-          <span class="stat-icon" aria-hidden="true">＋</span>
-        </div>
-
-        <form id="addTaskForm">
-          <div class="field">
-            <label for="taskTitle">任务名称 <span class="required" aria-hidden="true">*</span></label>
-            <input id="taskTitle" name="title" type="text" maxlength="80" placeholder="例如：整理本周工作计划" required>
-          </div>
-          <div class="field">
-            <label for="taskDescription">任务说明</label>
-            <textarea id="taskDescription" name="description" maxlength="300" placeholder="补充一些细节（可选）"></textarea>
-          </div>
-          <div class="form-grid">
-            <div class="field">
-              <label for="taskDueDate">截止日期</label>
-              <input id="taskDueDate" name="dueDate" type="date">
-            </div>
-            <div class="field">
-              <label for="taskDueTime">时间</label>
-              <input id="taskDueTime" name="dueTime" type="time">
+        </section>
+        <section class="panel calendar-panel" aria-labelledby="monthLabel">
+          <div class="calendar-heading">
+            <h2 id="monthLabel" aria-live="polite"></h2>
+            <div class="calendar-nav">
+              <button class="icon-btn" id="prevMonth" type="button" aria-label="上个月"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+              <button class="calendar-today" id="currentMonth" type="button">今天</button>
+              <button class="icon-btn" id="nextMonth" type="button" aria-label="下个月"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
           </div>
-          <div class="field">
-            <label for="taskPriority">优先级</label>
-            <select id="taskPriority" name="priority">
-              <option value="medium">中优先级</option>
-              <option value="high">高优先级</option>
-              <option value="low">低优先级</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" type="submit">
-            <span aria-hidden="true">＋</span> 添加任务
-          </button>
-        </form>
+          <div class="calendar-grid" id="calendarGrid" aria-label="选择日期以筛选任务"></div>
+        </section>
       </aside>
-
-      <section class="panel list-panel">
-        <div class="panel-title">
-          <div class="list-heading">
-            <h2>我的任务</h2>
-            <span class="result-info" id="resultInfo" aria-live="polite">显示 0 项</span>
-          </div>
-          <div class="export-actions" role="group" aria-label="导出当前显示的任务">
-            <button type="button" class="btn btn-ghost" id="exportImage" title="将当前显示的任务导出为 PNG 图片" disabled>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 18 5-5 3 3 5-6 5 6"/>
-              </svg>
-              <span>导出图片</span>
-            </button>
-            <button type="button" class="btn btn-ghost" id="exportPdf" title="将当前显示的任务导出为 A4 PDF" disabled>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 11v7m-3-3 3 3 3-3"/>
-              </svg>
-              <span>导出 PDF</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="toolbar">
-          <div class="search-wrap">
-            <label class="sr-only" for="searchInput">搜索任务</label>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
-              <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-            <input id="searchInput" type="search" placeholder="搜索名称或说明…">
-          </div>
-          <div>
-            <label class="sr-only" for="statusFilter">按状态筛选</label>
-            <select id="statusFilter">
-              <option value="all">全部状态</option>
-              <option value="active">进行中</option>
-              <option value="completed">已完成</option>
-              <option value="overdue">已逾期</option>
-            </select>
-          </div>
-          <div>
-            <label class="sr-only" for="sortSelect">任务排序</label>
-            <select id="sortSelect">
-              <option value="createdDesc">最新创建</option>
-              <option value="dueAsc">截止日最近</option>
-              <option value="priority">按优先级</option>
-              <option value="title">按名称</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="task-list" id="taskList" aria-live="polite"></div>
-      </section>
-    </section>
+    </div>
   </main>
+
+  <footer class="mobile-bar">
+    <button type="button" class="btn btn-ghost" id="openPlanner" aria-haspopup="dialog">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#plannerIcon"/></svg>
+      智能日程助手
+    </button>
+    <button type="button" class="btn btn-primary" id="mobileAddBtn" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><use href="#plusIcon"/></svg>
+      新增待办
+    </button>
+  </footer>
+
+  <dialog class="mobile-sheet" id="mobileSheet">
+    <button type="button" class="icon-btn" id="closeSheet" aria-label="关闭窗口">×</button>
+  </dialog>
+
+  <dialog class="panel form-panel" id="addDialog" aria-labelledby="addDialogTitle">
+    <div class="panel-title">
+      <h2 id="addDialogTitle">新增待办</h2>
+      <button type="button" class="icon-btn" aria-label="关闭新增窗口" id="closeAddBtn">×</button>
+    </div>
+    <form id="addTaskForm">
+      <div class="field">
+        <label for="taskTitle">任务名称 <span class="required" aria-hidden="true">*</span></label>
+        <input id="taskTitle" autofocus name="title" type="text" maxlength="80" placeholder="例如：整理本周工作计划" required>
+      </div>
+      <div class="field">
+        <label for="taskDescription">任务说明</label>
+        <textarea id="taskDescription" name="description" maxlength="300" placeholder="补充一些细节（可选）"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="taskDueDate">截止日期</label>
+          <input id="taskDueDate" name="dueDate" type="date">
+        </div>
+        <div class="field">
+          <label for="taskDueTime">时间</label>
+          <input id="taskDueTime" name="dueTime" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <label id="priorityLabel" for="taskPriority">优先级</label>
+        <select id="taskPriority" name="priority">
+          <option value="medium">中优先级</option>
+          <option value="high">高优先级</option>
+          <option value="low">低优先级</option>
+        </select>
+        <div class="priority-options" role="group" aria-labelledby="priorityLabel">
+          <button type="button" data-priority="low">低</button>
+          <button type="button" data-priority="medium">中</button>
+          <button type="button" data-priority="high">高</button>
+        </div>
+      </div>
+      <div class="add-actions">
+        <button class="btn btn-ghost" type="button" id="cancelAddBtn">取消</button>
+        <button class="btn btn-primary" type="submit">
+          <span aria-hidden="true">＋</span> 添加任务
+        </button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="imageDialog" class="panel image-dialog" aria-labelledby="imageDialogTitle">
     <form method="dialog" class="panel-title">
@@ -1169,6 +925,11 @@
       };
 
       let tasks = loadTasks();
+      const addDialog = document.getElementById("addDialog");
+      const dateFilter = document.getElementById("clearDateFilter");
+      const today = new Date();
+      let monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+      let selectedDate = "";
       let exporting = false;
       let lastFocusedElement = null;
       let pendingAiTasks = [];
@@ -1290,7 +1051,7 @@
               || (status === "active" && !task.completed)
               || (status === "completed" && task.completed)
               || (status === "overdue" && isOverdue(task));
-            return matchesQuery && matchesStatus;
+            return matchesQuery && matchesStatus && (!selectedDate || task.dueDate === selectedDate);
           })
           .sort((a, b) => {
             switch (els.sort.value) {
@@ -1311,37 +1072,67 @@
 
       function taskTemplate(task) {
         const overdue = isOverdue(task);
-        const description = task.description
-          ? `<p class="task-desc">${escapeHTML(task.description)}</p>`
-          : "";
-        const dueTag = task.dueDate
-          ? `<span class="tag ${overdue ? "overdue" : ""}">◷ ${overdue ? "已逾期 · " : ""}${escapeHTML(formatDate(task.dueDate))}${task.dueTime ? ` · ${escapeHTML(task.dueTime)}` : ""}</span>`
-          : "";
-
+        const date = task.dueDate === localDateKey() ? "今天" : formatDate(task.dueDate);
+        const time = [date, task.dueTime].filter(Boolean).join(" ");
+        const id = escapeHTML(task.id);
+        const title = escapeHTML(task.title);
         return `
-          <article class="task-card ${task.completed ? "completed" : ""}" style="--priority-color: ${priorityColor[task.priority] || priorityColor.medium}">
-            <button class="check-button" type="button" data-action="toggle" data-id="${escapeHTML(task.id)}" aria-label="${task.completed ? "标记为未完成" : "标记为已完成"}" title="${task.completed ? "标记为未完成" : "标记为已完成"}">
-              <span aria-hidden="true">✓</span>
+          <article class="task-card ${task.completed ? "completed" : ""}">
+            <button class="check-button" type="button" data-action="toggle" data-id="${id}" aria-label="${task.completed ? "标记为未完成" : "标记为已完成"}：${title}" aria-pressed="${task.completed}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg>
             </button>
-            <div>
-              <h3 class="task-name">${escapeHTML(task.title)}</h3>
-              ${description}
-              <div class="meta-row">
-                <span class="tag priority-${escapeHTML(task.priority)}">● ${priorityText[task.priority] || priorityText.medium}</span>
-                ${dueTag}
-                ${task.completed ? '<span class="tag">已完成</span>' : ""}
+            <div class="task-content">
+              <h3 class="task-name">${title}</h3>
+              ${task.description ? `<p class="task-desc">${escapeHTML(task.description)}</p>` : ""}
+            </div>
+            <div class="task-meta">
+              <span class="task-time ${overdue ? "overdue" : ""}">
+                ${time ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' : ""}
+                ${overdue ? '<span class="sr-only">已逾期</span>' : ""}${escapeHTML(time)}
+              </span>
+              <span class="tag priority-${escapeHTML(task.priority)}">${priorityText[task.priority] || priorityText.medium}</span>
+            </div>
+            <details class="actions">
+              <summary class="icon-btn" aria-label="更多操作：${title}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></summary>
+              <div class="action-menu">
+                <button type="button" data-action="edit" data-id="${id}" aria-label="编辑任务：${title}">编辑任务</button>
+                <button type="button" class="delete" data-action="delete" data-id="${id}" aria-label="删除任务：${title}">删除任务</button>
               </div>
-            </div>
-            <div class="actions">
-              <button class="icon-btn" type="button" data-action="edit" data-id="${escapeHTML(task.id)}" aria-label="编辑任务：${escapeHTML(task.title)}" title="编辑">✎</button>
-              <button class="icon-btn delete" type="button" data-action="delete" data-id="${escapeHTML(task.id)}" aria-label="删除任务：${escapeHTML(task.title)}" title="删除">⌫</button>
-            </div>
+            </details>
           </article>`;
+      }
+
+      function renderCalendar() {
+        const year = monthStart.getFullYear();
+        const month = monthStart.getMonth();
+        const offset = (monthStart.getDay() + 6) % 7;
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const due = new Set(tasks.filter(task => !task.completed).map(task => task.dueDate));
+        const today = localDateKey();
+        document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
+        const cells = Array.from("一二三四五六日", day => `<span class="weekday">${day}</span>`);
+        const count = Math.ceil((offset + lastDay) / 7) * 7;
+        for (let index = 0; index < count; index++) {
+          const date = new Date(year, month, 1 + index - offset);
+          const key = localDateKey(date);
+          const classes = ["calendar-day"];
+          if (date.getMonth() !== month) classes.push("outside");
+          if (due.has(key)) classes.push("has-tasks");
+          cells.push(`<button class="${classes.join(" ")}" type="button" data-date="${key}"
+            aria-label="${key}${due.has(key) ? "，有待办" : ""}" aria-pressed="${key === selectedDate}"
+            ${key === today ? 'aria-current="date"' : ""}>${date.getDate()}</button>`);
+        }
+        document.getElementById("calendarGrid").innerHTML = cells.join("");
       }
 
       function render() {
         const visibleTasks = getVisibleTasks();
-        const hasFilters = Boolean(els.search.value.trim() || els.status.value !== "all");
+        const hasFilters = Boolean(els.search.value.trim() || els.status.value !== "all" || selectedDate);
+        dateFilter.hidden = !selectedDate;
+        dateFilter.textContent = selectedDate ? `截止日期：${formatDate(selectedDate)} ×` : "";
+        document.querySelectorAll("[data-status]").forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.status === els.status.value));
+        });
 
         if (visibleTasks.length) {
           els.taskList.innerHTML = visibleTasks.map(taskTemplate).join("");
@@ -1349,14 +1140,16 @@
           els.taskList.innerHTML = `
             <div class="empty-state">
               <div>
-                <div class="empty-illustration" aria-hidden="true"></div>
+                <div class="empty-illustration" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 9l1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/></svg></div>
                 <h3>${hasFilters ? "没有找到匹配任务" : "这里还是一片平静海面"}</h3>
-                <p>${hasFilters ? "试试调整搜索词或筛选条件。" : "从左侧添加第一项待办，让今天的计划启航。"}</p>
-                ${hasFilters ? '<button class="btn btn-ghost" id="clearFiltersBtn" type="button" style="margin-top:16px">清除筛选</button>' : ""}
+                <p>${hasFilters ? "试试调整搜索词或筛选条件。" : "添加第一项待办，让今天的计划启航。"}</p>
+                ${hasFilters ? '<button class="btn btn-ghost" id="clearFiltersBtn" type="button">清除筛选</button>' : '<button class="btn btn-ghost" type="button" id="addFirstTask">＋ 新增待办</button>'}
               </div>
             </div>`;
 
+          document.getElementById("addFirstTask")?.addEventListener("click", openAddDialog);
           document.getElementById("clearFiltersBtn")?.addEventListener("click", () => {
+            selectedDate = "";
             els.search.value = "";
             els.status.value = "all";
             render();
@@ -1369,6 +1162,11 @@
         els.active.textContent = tasks.length - completed;
         els.done.textContent = completed;
         els.overdue.textContent = overdue;
+        const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+        document.getElementById("completionRatio").textContent = `${completed} / ${tasks.length}`;
+        document.getElementById("completionPercent").textContent = `${progress}%`;
+        document.getElementById("completionBar").style.width = `${progress}%`;
+        renderCalendar();
         els.resultInfo.textContent = `显示 ${visibleTasks.length} 项`;
         updateExportButtons(visibleTasks.length);
       }
@@ -1642,6 +1440,12 @@
         }, 2200);
       }
 
+      function openAddDialog() {
+        document.getElementById("taskDueDate").value = selectedDate;
+        syncPriorityButtons();
+        addDialog.showModal();
+      }
+
       function addTask(event) {
         event.preventDefault();
         const formData = new FormData(els.addForm);
@@ -1664,7 +1468,7 @@
         els.addForm.reset();
         document.getElementById("taskPriority").value = "medium";
         render();
-        document.getElementById("taskTitle").focus();
+        addDialog.close();
         showToast("任务已添加");
       }
 
@@ -2051,9 +1855,11 @@
         saveTasks();
         els.status.value = "all";
         els.sort.value = "dueAsc";
+        selectedDate = "";
         render();
         button.disabled = true;
         button.textContent = `已加入 ${selectedIndexes.length} 项`;
+        if (mobileSheet.open) mobileSheet.close();
         showToast(`已将 ${selectedIndexes.length} 项任务加入今日清单`);
       }
 
@@ -2159,7 +1965,9 @@
         els.aiPrompt.value = [recognitionBaseText, spokenText].filter(Boolean).join("，");
       }
 
+      let voiceRequest = 0;
       function stopVoiceInput() {
+        voiceRequest++;
         voiceShouldContinue = false;
         voiceManualStop = true;
         if (voiceRestartTimer) {
@@ -2272,6 +2080,7 @@
           return;
         }
 
+        const request = ++voiceRequest;
         voicePreparing = true;
         els.voiceButton.disabled = true;
         els.voiceButton.textContent = "…";
@@ -2280,12 +2089,16 @@
         try {
           await requestMicrophoneAccess();
         } catch (error) {
+          if (request !== voiceRequest) return;
           resetVoiceButton();
           reportVoiceError(error);
           return;
         }
 
-        voiceUseLocalRecognition = await canUseLocalRecognition(SpeechRecognitionConstructor);
+        if (request !== voiceRequest) return;
+        const local = await canUseLocalRecognition(SpeechRecognitionConstructor);
+        if (request !== voiceRequest) return;
+        voiceUseLocalRecognition = local;
         voiceHadError = false;
         voiceTranscriptReceived = false;
         voiceShouldContinue = true;
@@ -2295,6 +2108,107 @@
         beginVoiceRecognitionSession();
       }
 
+      // Use the desktop controls in the sheet so filters and planner drafts survive resizing.
+      const mobileSheet = document.getElementById("mobileSheet");
+      const planner = document.querySelector(".ai-planner");
+      const calendar = document.querySelector(".calendar-panel");
+      const sortWrap = document.querySelector(".sort-wrap");
+      const mobileView = matchMedia("(max-width: 680px)");
+      function showMobileSheet(filters) {
+        mobileSheet.setAttribute("aria-label", filters ? "排序和日期筛选" : "智能日程助手");
+        if (filters) mobileSheet.append(sortWrap, calendar);
+        else mobileSheet.append(planner);
+        els.toastContainer.replaceChildren();
+        mobileSheet.append(els.toastContainer);
+        mobileSheet.showModal();
+        mobileSheet.scrollTop = 0;
+      }
+      document.getElementById("openPlanner").addEventListener("click", () => showMobileSheet(false));
+      document.getElementById("openFilters").addEventListener("click", () => showMobileSheet(true));
+      document.getElementById("closeSheet").addEventListener("click", () => mobileSheet.close());
+      mobileSheet.addEventListener("click", event => {
+        if (event.target === mobileSheet && event.clientY < mobileSheet.getBoundingClientRect().top) mobileSheet.close();
+      });
+      mobileSheet.addEventListener("close", () => {
+        if (mobileSheet.contains(planner) && (voiceShouldContinue || voicePreparing)) stopVoiceInput();
+        document.querySelector(".sidebar").append(planner, calendar);
+        document.querySelector(".toolbar").append(sortWrap);
+        document.body.append(els.toastContainer);
+      });
+      mobileView.addEventListener("change", () => {
+        if (mobileView.matches && (voiceShouldContinue || voicePreparing)) stopVoiceInput();
+        if (!mobileView.matches && mobileSheet.open) mobileSheet.close();
+      });
+      els.taskList.addEventListener("toggle", event => {
+        const menu = event.target;
+        if (!mobileView.matches || !menu.matches(".actions[open]")) return;
+        const bounds = menu.getBoundingClientRect();
+        const available = document.querySelector(".mobile-bar").getBoundingClientRect().top - bounds.bottom;
+        menu.classList.toggle("above", available < menu.querySelector(".action-menu").offsetHeight + 5);
+      }, true);
+
+      const priority = document.getElementById("taskPriority");
+      const priorityButtons = document.querySelectorAll("[data-priority]");
+      function syncPriorityButtons() {
+        priorityButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.priority === priority.value)));
+      }
+      priorityButtons.forEach(button => button.addEventListener("click", () => {
+        priority.value = button.dataset.priority;
+        syncPriorityButtons();
+      }));
+      priority.addEventListener("change", syncPriorityButtons);
+      document.getElementById("mobileAddBtn").addEventListener("click", openAddDialog);
+      document.getElementById("cancelAddBtn").addEventListener("click", () => addDialog.close());
+      document.getElementById("openAddBtn").addEventListener("click", openAddDialog);
+      document.getElementById("closeAddBtn").addEventListener("click", () => addDialog.close());
+      addDialog.addEventListener("close", () => els.addForm.reset());
+      document.querySelectorAll("[data-status]").forEach(button => {
+        button.addEventListener("click", () => {
+          els.status.value = button.dataset.status;
+          render();
+        });
+      });
+
+      function changeMonth(offset) {
+        monthStart = new Date(monthStart.getFullYear(), monthStart.getMonth() + offset, 1);
+        renderCalendar();
+      }
+
+      document.getElementById("prevMonth").addEventListener("click", () => changeMonth(-1));
+      document.getElementById("nextMonth").addEventListener("click", () => changeMonth(1));
+      document.getElementById("currentMonth").addEventListener("click", () => {
+        const now = new Date();
+        monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        selectedDate = "";
+        render();
+      });
+      document.getElementById("calendarGrid").addEventListener("click", event => {
+        const key = event.target.closest("[data-date]")?.dataset.date;
+        if (!key) return;
+        selectedDate = key === selectedDate ? "" : key;
+        const [year, month] = key.split("-").map(Number);
+        monthStart = new Date(year, month - 1, 1);
+        render();
+        document.querySelector(`[data-date="${key}"]`)?.focus({ preventScroll: true });
+        if (mobileSheet.open) mobileSheet.close();
+      });
+      dateFilter.addEventListener("click", () => {
+        selectedDate = "";
+        render();
+      });
+
+      document.addEventListener("click", event => {
+        document.querySelectorAll(".actions[open], .export-menu[open]").forEach(menu => {
+          if (!menu.contains(event.target) || event.target.closest("button")) menu.open = false;
+        });
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        document.querySelectorAll(".actions[open], .export-menu[open]").forEach(menu => {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        });
+      });
       els.addForm.addEventListener("submit", addTask);
       els.editForm.addEventListener("submit", updateTask);
       els.aiForm.addEventListener("submit", analyzeSchedule);
